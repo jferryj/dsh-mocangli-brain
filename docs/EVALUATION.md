@@ -1,0 +1,52 @@
+# 验收记录
+
+日期：2026-12-17（Asia/Shanghai）
+
+## 已通过
+
+| 项目 | 结果 |
+|---|---|
+| 语料完整性 | 842 条，id 全部唯一，author_token 全部为 `canglimo`；正文合计 877,776 字符 |
+| 引用可追溯 | `docs/COGNITIVE_MODEL.md` 中的 8 个回答链接全部能在本地语料找到对应 URL |
+| 自测脚本 | `node scripts/selftest.mjs` 通过：842 answers / 877,776 chars / 8 cited URLs / 2 tools |
+| 检索 | 查询「深度思考 自我校准」能召回 2090202882184421544（《如何培养更强的深度思考能力？》）并给出片段 |
+| 读取 | 2090202882184421544 按 maxChars=600 读取时准确截断为 600 字，原文 3532 字，truncated=true；未知 id 被拒绝 |
+| Bundle 安装 | `plugin_manager install_bundle` 返回 `application: applied`，bundle 进入 desktop profile 的 bundles 列表 |
+| Preset 配置 | `cordis_inspect Config.listConfigs` 出现 `include:preset-mocangli-brain` |
+| 新 Agent 装配 | 创建真实新会话验证时，首个 request header 中已出现 `mocangli_read` 与 `mocangli_search`；会话内容中能看到「墨苍离 · 认知模型」与自检提示词，说明 persona 和两个检索工具被正确装配 |
+| 清理 | 临时验收插件、它的悬空链接、它的测试会话与本目录外测试文件均已删除；当前 profile 只保留主 bundle |
+
+## 增量检查（2026-12-17 11:12 +08:00）
+
+- 数据源元数据仍是 `lastModified=2026-11-11T17:04:19.000Z`、`sha=0b617c7fb65b2e56a0eb082d50506596bf07d0ff`。
+- 重新按作者过滤：842 条；对比本地语料：`new=0 changed=0 absent=0`。
+- 因此**本轮没有模型内容变更**；新增的是增量同步脚本、manifest 与评审协议。后续按 `docs/UPDATE_PROTOCOL.md` 执行。
+- 直连知乎作者页仍被 403 安全验证拦截；公开搜索里 11–12 月出现的「墨苍离直播整理」类页面不是作者本人回答，不能直接并入语料。
+
+## 未完成：模型端到端回答
+
+用于验收的临时新会话确实创建并进入模型请求阶段，但模型 provider 在返回首个内容前失败，没有生成工具调用或最终回答：
+
+- `deepseek-account` / `deepseek-flash`：多次尝试均为 `TRANSPORT`（DeepSeek Messages transport failed），5 次自动重试后结束。
+- `deepseek-official` / `deepseek-flash`：同样为 `TRANSPORT`。
+- `openai-codex` / `gpt-5.6-luna`：OAuth refresh 失败（401 invalid_refresh_token），未进入模型回答。
+
+这些失败发生在模型回复之前，不能算 preset 的失败，也不能据此声称“新会话端到端已跑通”。已验证的边界是：**配置/bundle 激活、新 Agent 装配、工具 Schema、检索与读取实现、数据与引用**。若要在自己的会话里做最后确认，选「墨苍离 · 认知模型」后发一句：
+
+> 用 mocangli_search 查「模糊耐受度」，再总结它是什么，并给出来源。
+
+预期：先出现 `mocangli_search` 工具调用，再出现 `mocangli_read`（或直接用检索片段作答），并在回答中区分语料观点与推演。
+
+## 复跑无模型测试
+
+```sh
+node scripts/selftest.mjs
+```
+
+## 开源发行准备（2026-12-17）
+
+- 公共包名改为 `dsh-mocangli-brain`，`private:false`，添加 MIT 许可、`engines.dsh=^0.3.0-rc.3`、`DATA_NOTICE.md`、`.gitignore` 与发布文档。
+- `npm pack --dry-run`（使用临时可写 npm 缓存）得到 20 个文件，确认**不含** `data/answers.jsonl`、`data/raw/`、`data/sync-log.jsonl`、`__pycache__`。
+- 把包复制到临时目录并删除语料后运行 `node scripts/selftest.mjs`：通过，输出 `selftest (public, corpus not initialized) ok: 2 tools...`；`--require-data` 此时会按预期失败。说明别人 clone 后没有语料也能安装、启动 preset，按提示同步后再检索。
+- 有语料时运行 `node scripts/selftest.mjs --require-data`：通过，输出 `842 answers, 877776 chars, 8 cited URLs verified, 2 tools`。
+- 从 `@local/dsh-mocangli-brain` 迁移到 `dsh-mocangli-brain` 后，profile 的依赖和 bundle 列表已切到新包名。因为运行中的 Host 仍持有旧名字的已加载插件，plugin manager 对此切换返回 `application: restart-required`；需要重启一次 DSH 才会在界面使用新包。此后新安装的用户无需迁移。

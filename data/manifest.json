@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": {
+    "name": "墨苍离",
+    "url_token": "canglimo",
+    "url": "https://www.zhihu.com/people/canglimo"
+  },
+  "source": {
+    "dataset": "KrisTHL181/zhihu-qa",
+    "url": "https://huggingface.co/datasets/KrisTHL181/zhihu-qa",
+    "dataset_sha": "0b617c7fb65b2e56a0eb082d50506596bf07d0ff",
+    "dataset_last_modified": "2026-11-11T17:04:19.000Z",
+    "captured_via": "datasets-server /filter on author_token",
+    "license": "ODC-BY 1.0 (database); answer text copyright remains with its author"
+  },
+  "counts": {
+    "answers": 842,
+    "unique_questions": 842,
+    "chars": 877776,
+    "votes": 1202968,
+    "first_created": "2016-08-21",
+    "last_created": "2026-10-17",
+    "author_total_answers_at_snapshot": 8168
+  },
+  "coverage_note": "Public-dataset subset: high-engagement answers only, with dataset collection filters and time bias; not the author's complete archive.",
+  "files": {
+    "answers_jsonl_sha256": "0d7ea97b19a84fa0dceb6a125eabb9b16042188017ab08a02cdde63ec0d759e9"
+  },
+  "last_checked_at": "2026-12-17T11:13:13+08:00"
+}

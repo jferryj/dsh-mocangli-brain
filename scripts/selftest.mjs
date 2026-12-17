@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// Model-free checks for the bundle. Run from the package root: node scripts/selftest.mjs
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { apply } from '../index.js'
+
+const dataFile = new URL('../data/answers.jsonl', import.meta.url)
+const manifestFile = new URL('../data/manifest.json', import.meta.url)
+const docsFile = new URL('../docs/COGNITIVE_MODEL.md', import.meta.url)
+const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
+const docs = fs.readFileSync(docsFile, 'utf8')
+const cited = [...new Set(docs.match(/https:\/\/www\.zhihu\.com\/question\/\d+\/answer\/\d+/g) || [])]
+assert(cited.length > 0, 'docs should cite corpus answers')
+
+const tools = new Map()
+apply({
+  tools: {
+    register(tool) {
+      tools.set(tool.name, tool)
+      return () => {}
+    },
+  },
+})
+assert.deepEqual([...tools.keys()].sort(), ['mocangli_read', 'mocangli_search'])
+
+const search = tools.get('mocangli_search')
+const read = tools.get('mocangli_read')
+
+if (!fs.existsSync(dataFile)) {
+  await assert.rejects(() => search.execute({ query: '模糊耐受度' }, {}), /本地语料尚未初始化/)
+  assert.equal(process.argv.includes('--require-data'), false, 'corpus is required by --require-data')
+  console.log('selftest (public, corpus not initialized) ok: 2 tools, prompt/docs/manifest readable; run scripts/sync_corpus.py before retrieval')
+  process.exit(0)
+}
+
+const rows = fs.readFileSync(dataFile, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+assert.equal(rows.length, manifest.counts.answers, 'corpus should match manifest answer count')
+assert(rows.length >= 842, 'corpus must not shrink below the initial snapshot')
+assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, 'answer ids should be unique')
+assert.equal(new Set(rows.map((row) => row.question_id)).size, manifest.counts.unique_questions)
+assert(rows.every((row) => row.author_token === 'canglimo'))
+assert.equal(rows.reduce((sum, row) => sum + row.content.length, 0), manifest.counts.chars)
+assert.equal(rows.reduce((sum, row) => sum + Number(row.vote || 0), 0), manifest.counts.votes)
+
+const corpusUrls = new Set(rows.map((row) => row.url))
+assert.equal(cited.length > 0, true)
+assert(cited.every((url) => corpusUrls.has(url)), 'every cited answer URL must exist in the corpus')
+
+const found = await search.execute({ query: '深度思考 自我校准', limit: 3 }, {})
+assert(found.total > 0)
+assert(found.results.some((item) => item.id === '2090202882184421544'))
+assert.equal(typeof search.output.render({}, found)[0].text, 'string')
+
+const answer = await read.execute({ id: '2090202882184421544', maxChars: 600 }, {})
+assert.equal(answer.content.length, 600)
+assert.equal(answer.truncated, true)
+assert.equal(answer.url, 'https://www.zhihu.com/question/1938863202361415169/answer/2090202882184421544')
+await assert.rejects(() => read.execute({ id: 'does-not-exist' }, {}), /没有找到/)
+
+console.log(`selftest ok: ${rows.length} answers, ${manifest.counts.chars} chars, ${cited.length} cited URLs verified, ${tools.size} tools`)

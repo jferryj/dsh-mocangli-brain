@@ -1,0 +1,43 @@
+{
+  "name": "dsh-mocangli-brain",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "description": "以知乎作者墨苍离 842 篇公开回答提炼的认知模型 agent preset，附带本地语料检索。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "agent-preset",
+    "zhihu",
+    "mocangli"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "persona.md",
+    "data/manifest.json",
+    "docs",
+    "locale",
+    "scripts/build_bundle.py",
+    "scripts/selftest.mjs",
+    "scripts/sync_corpus.py",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "DATA_NOTICE.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

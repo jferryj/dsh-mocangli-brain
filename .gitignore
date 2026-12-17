@@ -1,0 +1,13 @@
+# Fetched corpus: copyrighted answer text is not part of this repository.
+data/answers.jsonl
+data/raw/
+data/sync-log.jsonl
+
+# Local tooling
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+.DS_Store
+*.tgz
+.env

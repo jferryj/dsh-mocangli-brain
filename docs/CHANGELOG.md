@@ -1,0 +1,26 @@
+# 变更记录
+
+## 2026-12-17 — 开源发行准备
+
+- 包名改为公共名 `dsh-mocangli-brain`，`private:false`，新增 MIT `LICENSE` 与 DSH `engines` 声明。
+- 公开仓库和 npm 包不包含回答正文：`data/answers.jsonl`、`data/raw/`、`data/sync-log.jsonl` 列入 `.gitignore`，`package.json` 的 `files` 也不含它们；语料改由使用者运行 `scripts/sync_corpus.py` 按需拉取。
+- `index.js` 改为懒加载语料；未初始化时 preset 仍可安装，调用检索会提示同步命令；同步后无需重启。
+- `scripts/sync_corpus.py`、`build_bundle.py`、`selftest.mjs` 迁移到仓库相对路径；自测支持“未初始化语料”的公共仓库模式。
+- 新增 `DATA_NOTICE.md`、`docs/RELEASE.md` 和完整安装/开源发布说明。
+
+## 2026-12-17 — 增量同步，本轮无新回答
+
+- 新增 `scripts/sync_corpus.py`：按作者 token 从公开 Hugging Face 数据集增量同步，支持 `--check` / `--force`。
+- 新增 `data/manifest.json`：记录数据源 sha、最后修改时间、条数、字符数、日期范围、作者总回答数和语料哈希。
+- 新增 `data/sync-log.jsonl`：每次检查/同步的来源状态与 new/changed id（公开仓库不提交）。
+- 新增 `docs/UPDATE_PROTOCOL.md`：新回答出现后的评审、修订和 reload 流程。
+- `scripts/selftest.mjs` 改为读取 manifest 校验，避免后续增量导致测试硬编码失效。
+- 设置每周一 10:00（Asia/Shanghai）定时检查；仅在发现新增或变更回答时进入评审迭代。
+- **检查结果：无新增**。数据源 sha 仍为 `0b617c7fb65b2e56a0eb082d50506596bf07d0ff`，过滤结果 842 条，`new=0 changed=0`。`persona.md` 核心模型与 `COGNITIVE_MODEL.md` 观点内容未改。
+
+## 2026-12-17 — 初始版本
+
+- 抓取 842 篇墨苍离公开高赞回答（2016-08-21 至 2026-10-17，877,776 字符）。
+- 提炼 8 条底层假设、8 步思考流程、表达指纹与边界，写入 `persona.md`。
+- 实现 `mocangli_search` / `mocangli_read`，在 `mocangli-brain` preset 中装配。
+- 安装 bundle `dsh-mocangli-brain`，完成无模型自测、引用校验与 preset 装配验证。

@@ -1,0 +1,146 @@
+# 墨苍离 · 认知模型
+
+一个跑在 DeepSeek Harness（DSH）里的 agent preset：把知乎作者墨苍离公开回答中的**认知动作**抽出来，变成一份可执行的思考协议，并配一个能回查原文的本地语料库。
+
+它不是“墨苍离语录复读机”，也不是他本人。它继承的是：先拆题、再找机制、看条件和代价、反自审、最后落行动。
+
+> **非官方项目**：不代表墨苍离，也没有得到他的认可或背书。本项目不随仓库/npm 包分发回答正文；安装后由使用者按需从公开数据集获取。详见 [DATA_NOTICE.md](DATA_NOTICE.md)。
+
+## 装上之后能得到什么
+
+- 新建会话时出现 preset：**墨苍离 · 认知模型**（id: `mocangli-brain`）。
+- 一个约 3,600 字的系统提示：八个核心公理、八步思考检查表、面对事实/情绪/风险/评价等不同问题时的策略、表达风格与边界。
+- 两个只读工具：
+  - `mocangli_search`：在本地回答中按主题检索，返回 id、标题、日期、赞数、链接、片段；
+  - `mocangli_read`：按 id 读取正文片段以核对原意。
+- 能在需要时通过 DSH 自带的 bash、文件、网页、todo 等工具继续工作和查证。
+- 人类可读的设计文档：[docs/COGNITIVE_MODEL.md](docs/COGNITIVE_MODEL.md)。
+
+## 给别人的安装方式
+
+要求：DSH `0.3.0-rc.3` 或兼容的 `0.3.x`、Python 3.10+ 和 `requests`（仅首次同步语料需要）。
+
+### 方式 A：从 GitHub 安装（不需要先发 npm）
+
+把本目录推到公开 GitHub 仓库后，让别人在 DSH 的 **Plugins / 插件 → Add plugin** 里把安装目标填成：
+
+```text
+https://github.com/<OWNER>/dsh-mocangli-brain
+```
+
+`<OWNER>` 换成发布者的 GitHub 用户名。要固定版本，可以安装某一个 40 位 commit 的地址：
+
+```text
+https://github.com/<OWNER>/dsh-mocangli-brain#<40-char-commit>
+```
+
+DSH 也提供 `plugin_manager install_bundle`，其 `target` 可以传同一个安装地址。
+
+### 方式 B：发布到 npm 后安装
+
+维护者执行 `npm publish --access public` 后，别人在 **Plugins / 插件 → Add plugin** 里填包名：
+
+```text
+dsh-mocangli-brain
+```
+
+当前 npm 上该名字未被占用；如被别人占用，改 `package.json` 的 `name` 并用新名字发布。
+
+### 安装后：一次性初始化语料
+
+**GitHub 和 npm 包都不包含回答正文。** 安装 preset 后，在已安装包的目录运行：
+
+```sh
+cd "$DSH_PROFILE_DIR/node_modules/dsh-mocangli-brain"
+python3 -m pip install requests   # 若尚未安装
+python3 scripts/sync_corpus.py
+```
+
+脚本从 [KrisTHL181/zhihu-qa](https://huggingface.co/datasets/KrisTHL181/zhihu-qa) 按 `author_token = 'canglimo'` 拉取公开回答，写进 `data/answers.jsonl`（已被 `.gitignore` 排除）。**无需重启**：检索工具是懒加载的，同步完成后下一次调用会自动读到。
+
+没有初始化语料时 preset 仍能装载，但调用 `mocangli_search` 会得到明确提示，告诉你去运行什么命令。
+
+### 开始用
+
+新建 Session，在 agent preset 选择器里选 **墨苍离 · 认知模型**（已有会话不会自动切换）。然后可以问：
+
+- “用这套模型分析：为什么我明明知道该运动，却总是开始不了？”
+- “墨苍离怎么看原生家庭和主体性？给我原文出处。”
+- “我该不该辞职创业？按这套框架帮我拆。”
+- “帮我把‘努力就会有回报’这个说法拆成可验证的机制。”
+
+若问“他怎么看/说过什么”，agent 会先查本地语料，再区分原文、归纳和它自己的推演。涉及最新事实，会用网页工具核对。
+
+## 语料（当前快照）
+
+- 作者：[墨苍离](https://www.zhihu.com/people/canglimo)，知乎 uid / url_token：`canglimo`。
+- 来源：公开数据集 [KrisTHL181/zhihu-qa](https://huggingface.co/datasets/KrisTHL181/zhihu-qa)（9,229,394 条知乎回答，采集窗口约 2026-10-15 至 2026-10-22）。
+- 过滤条件：`author_token = 'canglimo'`，得到 **842 篇回答**。
+- 时间：2016-08-21 至 2026-10-17；总字符数 877,776；合计 1,202,968 赞同；842 条回答对应 842 个不同问题。
+- 这不是他的全部回答：数据集记录的快照中作者公开回答总数为 **8,168**。数据集有“作者路径最多 200 条、问题路径 ≥50 赞、正文 ≥200 字”等筛选，因此这是**高赞偏置的样本**，不是全量档案。不能由此推断“没检索到 = 没说过”。
+- 机器可读信息在 `data/manifest.json`；原始响应在 `data/raw/`（不提交）。
+- 数据集对数据库层面采用 ODC-BY 1.0；**回答正文的著作权仍归原作者**。本项目只在本地按需获取，不把正文置于 MIT 或再分发。见 [DATA_NOTICE.md](DATA_NOTICE.md)。
+
+## 文件
+
+| 文件 | 内容 |
+|---|---|
+| `persona.md` | 系统提示源文件（人的可读版） |
+| `cordis.patch.yml` | 由 `scripts/build_bundle.py` 从 persona 生成，注册 preset 与插件 |
+| `index.js` | preset 内注册 `mocangli_search` / `mocangli_read`；零第三方依赖的 bigram BM25；懒加载语料 |
+| `data/manifest.json` | 语料数量、日期范围、来源快照、哈希与最近检查时间（已提交） |
+| `data/answers.jsonl` | 842 条清洗后的回答（本地生成，不提交） |
+| `docs/COGNITIVE_MODEL.md` | 认知模型、证据、内部张力与边界 |
+| `docs/EVALUATION.md` | 验收记录、限制与复测方法 |
+| `docs/UPDATE_PROTOCOL.md` | 发现新回答后的增量评审与迭代流程 |
+| `docs/RELEASE.md` | 开源发布、GitHub/npm 发布与安装检查清单 |
+| `docs/CHANGELOG.md` | 每次语料/模型修订的日期、原因与变更 |
+| `scripts/selftest.mjs` | 无模型自测（结构、语料、引用、检索、读取） |
+| `scripts/sync_corpus.py` | 增量同步与 manifest 更新 |
+| `icon.svg` | 原创建模图标（双脑叶 + 节点网络） |
+| `LICENSE` | MIT（仅覆盖原创代码、提示词和文档表达） |
+| `DATA_NOTICE.md` | 数据版权、署名与使用边界 |
+
+## 开发与重建
+
+在包根目录（本 README 所在目录）运行：
+
+```sh
+cd mocangli-brain
+
+# 修改 persona.md 后，重建 cordis.patch.yml
+python3 scripts/build_bundle.py
+
+# 无模型自测；没有语料时会验证“未初始化”的友好报错
+node scripts/selftest.mjs
+
+# 有语料时做完整校验
+node scripts/selftest.mjs --require-data
+
+# 检查/同步新回答（需要网络）
+python3 scripts/sync_corpus.py --check
+python3 scripts/sync_corpus.py
+
+# 发布前看 npm 会打包什么；应看不到 answers.jsonl/raw
+npm pack --dry-run
+```
+
+本地目录安装由 DSH 的 bundle 安装器管理；不要手改 profile 的 `package.json` 或 `cordis.patch.yml`。
+
+## 增量迭代
+
+公开数据源更新后，运行 `python3 scripts/sync_corpus.py`：它按 `author_token = 'canglimo'` 拉取最新行，只并入新增或变更的回答，并写入 `data/manifest.json` 与 `data/sync-log.jsonl`。若来源未变，会直接报告 unchanged。
+
+看到 `new > 0` 时，不要只改数量：先读新增回答，判断它们是否提供新论点、反例或旧观点的修正，再按 [docs/UPDATE_PROTOCOL.md](docs/UPDATE_PROTOCOL.md) 决定是否修订 `persona.md` 和 `docs/COGNITIVE_MODEL.md`。改完必须运行 `scripts/build_bundle.py`、`scripts/selftest.mjs`，重载 preset 并记录变更。维护者也可以在 DSH 里设置定时任务，让 agent 定期执行 `scripts/sync_corpus.py --check`。
+
+## 开源发布
+
+本目录已经是可安装的 bundle，并且公开内容与版权受限内容已分开。完整流程、GitHub 地址、npm 发布、版本固定和发布前检查见 [docs/RELEASE.md](docs/RELEASE.md)。
+
+## 设计边界
+
+- 不冒充墨苍离，不编造他的经历或未公开立场。
+- 不整段复制原文；检索到引用时用摘要加短引文，并给出处。
+- 不把“认知低”“文科”“底层”等变成人身羞辱或诊断标签。
+- 不把结构分析变成阴谋论；不把“看穿”当终点；不把悲观当清醒。
+- 语料有偏、会过时；事实问题要复核，历史回答只代表作答时的文本。
