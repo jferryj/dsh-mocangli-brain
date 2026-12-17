@@ -22,6 +22,8 @@ npm pack --dry-run             # 打包清单不应含 answers.jsonl、raw 或 .
 
 ## 发到 GitHub
 
+如果是在当前这份工作区继续：`mocangli-brain/` 已经做过 `git init` 和首个 commit，请先用 `git log --oneline` 确认；已经提交过就跳过下面的 `git init` / `git add` / `git commit`，直接建远端并 `git push`。
+
 在 GitHub 上新建空仓库（例如 `dsh-mocangli-brain`，公开）。如果已安装并登录 `gh`，可以在 `mocangli-brain/` 里执行：
 
 ```sh
