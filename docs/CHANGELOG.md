@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-17 — 首次公开发布
+
+- 已创建公开仓库：<https://github.com/jferryj/dsh-mocangli-brain>，`main` 分支已推送。
+- README 与 `package.json` 写入实际仓库地址；公开安装目标为 `https://github.com/jferryj/dsh-mocangli-brain`。
+- 公开包仍不含回答正文；MIT 许可与 `DATA_NOTICE.md` 边界不变。
+
 ## 2026-12-17 — 开源发行准备
 
 - 包名改为公共名 `dsh-mocangli-brain`，`private:false`，新增 MIT `LICENSE` 与 DSH `engines` 声明。

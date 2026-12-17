@@ -25,13 +25,13 @@
 把本目录推到公开 GitHub 仓库后，让别人在 DSH 的 **Plugins / 插件 → Add plugin** 里把安装目标填成：
 
 ```text
-https://github.com/<OWNER>/dsh-mocangli-brain
+https://github.com/jferryj/dsh-mocangli-brain
 ```
 
-`<OWNER>` 换成发布者的 GitHub 用户名。要固定版本，可以安装某一个 40 位 commit 的地址：
+要固定版本，可以安装某一个 40 位 commit 的地址：
 
 ```text
-https://github.com/<OWNER>/dsh-mocangli-brain#<40-char-commit>
+https://github.com/jferryj/dsh-mocangli-brain#<40-char-commit>
 ```
 
 DSH 也提供 `plugin_manager install_bundle`，其 `target` 可以传同一个安装地址。

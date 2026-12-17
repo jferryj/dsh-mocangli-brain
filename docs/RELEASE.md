@@ -20,40 +20,30 @@ npm pack --dry-run             # 打包清单不应含 answers.jsonl、raw 或 .
 - `DATA_NOTICE.md` 保留原作者、数据集来源、ODC-BY 和“正文著作权仍归原作者”的说明。
 - README 写明非官方、不代表作者、不得把回答正文再分发。
 
-## 发到 GitHub
+## GitHub（已发布）
 
-如果是在当前这份工作区继续：`mocangli-brain/` 已经做过 `git init` 和首个 commit，请先用 `git log --oneline` 确认；已经提交过就跳过下面的 `git init` / `git add` / `git commit`，直接建远端并 `git push`。
-
-在 GitHub 上新建空仓库（例如 `dsh-mocangli-brain`，公开）。如果已安装并登录 `gh`，可以在 `mocangli-brain/` 里执行：
-
-```sh
-git init -b main
-git add .
-git status --short
-git commit -m "Initial release: Mocangli cognitive model for DSH"
-gh repo create dsh-mocangli-brain --public --source=. --remote=origin --push
-```
-
-没有 `gh` 的话，在 GitHub 网页新建仓库后：
-
-```sh
-git remote add origin https://github.com/<OWNER>/dsh-mocangli-brain.git
-git push -u origin main
-```
-
-发布后，把 README 和 `package.json` 中未来可能写到的 `<OWNER>` 换成实际 GitHub 用户名。别人用 DSH 安装的目标就是：
+仓库已创建并推送：<https://github.com/jferryj/dsh-mocangli-brain>。别人用 DSH 安装的目标就是：
 
 ```text
-https://github.com/<OWNER>/dsh-mocangli-brain
+https://github.com/jferryj/dsh-mocangli-brain
 ```
 
 要固定一个版本，用 `git rev-parse HEAD` 取得 40 位 SHA，并给出：
 
 ```text
-https://github.com/<OWNER>/dsh-mocangli-brain#<SHA>
+https://github.com/jferryj/dsh-mocangli-brain#<SHA>
 ```
 
 Git 安装的 `update` 只支持这种完整 commit 固定的来源；只写分支/tag 能装，但不能走 `updateBundle` 的 Git 更新路径。
+
+后续版本的常规推送流程（远端 `origin` 已配置）：
+
+```sh
+cd mocangli-brain
+git add .
+git commit -m "Describe this release"
+git push origin main
+```
 
 ## 发到 npm
 
