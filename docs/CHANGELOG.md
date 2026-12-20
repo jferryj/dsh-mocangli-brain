@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-21 — 澄清数据源时效
+
+- 明确：`sync_corpus.py` 只同步 Hugging Face 公开数据集快照，不是实时知乎；快照没变不等于作者当天没有回答。
+- 更新 README、`UPDATE_PROTOCOL.md` 和定时检查的提示文案，避免把“数据集未更新”说成“作者没有新回答”。
+
 ## 2026-12-17 — 首次公开发布
 
 - 已创建公开仓库：<https://github.com/jferryj/dsh-mocangli-brain>，`main` 分支已推送。
