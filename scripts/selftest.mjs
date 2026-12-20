@@ -39,7 +39,7 @@ assert(rows.length >= 842, 'corpus must not shrink below the initial snapshot')
 assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, 'answer ids should be unique')
 assert.equal(new Set(rows.map((row) => row.question_id)).size, manifest.counts.unique_questions)
 assert(rows.every((row) => row.author_token === 'canglimo'))
-assert.equal(rows.reduce((sum, row) => sum + row.content.length, 0), manifest.counts.chars)
+assert.equal(rows.reduce((sum, row) => sum + [...row.content].length, 0), manifest.counts.chars)
 assert.equal(rows.reduce((sum, row) => sum + Number(row.vote || 0), 0), manifest.counts.votes)
 
 const corpusUrls = new Set(rows.map((row) => row.url))

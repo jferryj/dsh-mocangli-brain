@@ -14,17 +14,26 @@
     "license": "ODC-BY 1.0 (database); answer text copyright remains with its author"
   },
   "counts": {
-    "answers": 842,
-    "unique_questions": 842,
-    "chars": 877776,
-    "votes": 1202968,
+    "answers": 1115,
+    "unique_questions": 1115,
+    "chars": 1307493,
+    "votes": 1250627,
     "first_created": "2016-08-21",
-    "last_created": "2026-10-17",
+    "last_created": "2026-12-20",
     "author_total_answers_at_snapshot": 8168
   },
-  "coverage_note": "Public-dataset subset: high-engagement answers only, with dataset collection filters and time bias; not the author's complete archive.",
+  "coverage_note": "Starts from the public-dataset high-engagement subset and adds new answers fetched live from Zhihu; not the author's complete archive.",
   "files": {
-    "answers_jsonl_sha256": "0d7ea97b19a84fa0dceb6a125eabb9b16042188017ab08a02cdde63ec0d759e9"
+    "answers_jsonl_sha256": "4947ecec6036c0f5911d5a70b9e2d8d8e90ea3483266557d6dbf8624fbf0a531"
   },
-  "last_checked_at": "2026-12-17T11:13:13+08:00"
+  "last_checked_at": "2026-12-21T02:51:41+08:00",
+  "live_sync": {
+    "via": "zhihu-toolkit authenticated member-answers API",
+    "last_checked_at": "2026-12-21T02:51:41+08:00",
+    "since": "2026-10-17",
+    "fetched": 274,
+    "new_answers": 273,
+    "newest_created": "2026-12-20",
+    "author_total_answers_at_check": 8428
+  }
 }

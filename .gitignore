@@ -2,6 +2,9 @@
 data/answers.jsonl
 data/raw/
 data/sync-log.jsonl
+data/zhihu-cli/
+data/live-venv/
+data/zhihu-cookie*
 
 # Local tooling
 node_modules/

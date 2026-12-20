@@ -248,6 +248,8 @@ def main() -> None:
     author_total = get_author_total(session)
     manifest = build_manifest(rows, source_sha=meta.get("sha"), source_modified=meta.get("lastModified"),
                               author_total=author_total, checked_at=checked_at, answers_sha=corpus_sha)
+    if "live_sync" in previous_manifest:
+        manifest["live_sync"] = previous_manifest["live_sync"]
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     RAW_PATH.parent.mkdir(parents=True, exist_ok=True)
     RAW_PATH.write_text(json.dumps({

@@ -54,7 +54,7 @@ npm login
 npm publish --access public
 ```
 
-`files` 使用白名单，只包含 `index.js`、`cordis.patch.yml`、`persona.md`、`data/manifest.json`、`docs`、`locale`、`scripts`、`icon.svg`、README、LICENSE、DATA_NOTICE。发布前后都运行 `npm pack --dry-run` 核对，不能把语料正文发到 npm。
+`files` 使用白名单，只包含 `index.js`、`cordis.patch.yml`、`persona.md`、`data/manifest.json`、`docs`、`locale`、同步/自测脚本、`requirements-live.txt`、`icon.svg`、README、LICENSE、DATA_NOTICE。发布前后都运行 `npm pack --dry-run` 核对，不能把语料正文或知乎登录态发到 npm。
 
 别人装 npm 版本时，在 DSH **Plugins → Add plugin** 填：
 

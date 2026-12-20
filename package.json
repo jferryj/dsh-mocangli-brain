@@ -1,6 +1,6 @@
 {
   "name": "dsh-mocangli-brain",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": false,
   "license": "MIT",
   "description": "以知乎作者墨苍离 842 篇公开回答提炼的认知模型 agent preset，附带本地语料检索。",
@@ -38,6 +38,8 @@
     "scripts/build_bundle.py",
     "scripts/selftest.mjs",
     "scripts/sync_corpus.py",
+    "scripts/sync_live.py",
+    "requirements-live.txt",
     "icon.svg",
     "README.md",
     "LICENSE",

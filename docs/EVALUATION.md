@@ -1,8 +1,8 @@
 # 验收记录
 
-日期：2026-12-17（Asia/Shanghai）
+初始验收：2026-12-17；实时增量验收：2026-12-21（Asia/Shanghai）
 
-## 已通过
+## 初始验收（2026-12-17）
 
 | 项目 | 结果 |
 |---|---|
@@ -15,6 +15,16 @@
 | Preset 配置 | `cordis_inspect Config.listConfigs` 出现 `include:preset-mocangli-brain` |
 | 新 Agent 装配 | 创建真实新会话验证时，首个 request header 中已出现 `mocangli_read` 与 `mocangli_search`；会话内容中能看到「墨苍离 · 认知模型」与自检提示词，说明 persona 和两个检索工具被正确装配 |
 | 清理 | 临时验收插件、它的悬空链接、它的测试会话与本目录外测试文件均已删除；当前 profile 只保留主 bundle |
+
+## 实时增量验收（2026-12-21）
+
+- 接入 MIT 许可的 `zhihu-toolkit==0.5.0`，从本机已登录知乎的浏览器会话导入登录态到 `data/zhihu-cli/`（已 `.gitignore`，不在仓库内）。
+- `scripts/sync_live.py --check --since 2026-10-17` 返回：`fetched=274 valid=274 skipped=0 new=273`。
+- 正式同步后本地语料 1,115 条，1,307,493 字符，1,250,627 赞同，时间延伸到 2026-12-20；没有重复 id，1,115 个问题。
+- 新增 273 篇中，作者主页当前显示总回答 8,428；数据集基础快照仍为 842。
+- 按 `UPDATE_PROTOCOL.md` 评审新增材料后：八条公理保留，新增“临近可能 / 三个月反馈”“行动先于定义”“对自己诚实”三个认知动作写入 `persona.md`，并更新 `docs/COGNITIVE_MODEL.md` 的证据与统计。
+- 版本升到 `1.1.0`；`cordis.patch.yml` 由更新后的 persona 重建。
+- 同步后 `node scripts/selftest.mjs --require-data` 通过：`1115 answers, 1307493 chars, 12 cited URLs verified, 2 tools`。同时修复了自测用 JS UTF-16 长度与 Python 码点计数不一致的问题（3 个 emoji 造成的 3 字符差）。
 
 ## 增量检查（2026-12-17 11:12 +08:00）
 

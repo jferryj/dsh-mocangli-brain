@@ -6,7 +6,7 @@
 
 > **非官方项目**：不代表墨苍离，也没有得到他的认可或背书。本项目不随仓库/npm 包分发回答正文；安装后由使用者按需从公开数据集获取。详见 [DATA_NOTICE.md](DATA_NOTICE.md)。
 >
-> **不是实时知乎**：`scripts/sync_corpus.py` 同步的是 Hugging Face 上的公开数据集快照，有数周采集滞后（本版本最新回答为 2026-10-17）。作者在知乎的新回答不会自动、即时出现在这里；需要实时更新时必须另接知乎登录态或人工导出的来源。
+> **快照 ≠ 实时知乎**：`scripts/sync_corpus.py` 同步的是 Hugging Face 上的公开数据集快照，有数周采集滞后。要跟踪作者每天的新回答，请使用登录态的 `scripts/sync_live.py`（见下文）。当前本地语料已补到 2026-12-20。
 
 ## 装上之后能得到什么
 
@@ -62,6 +62,26 @@ python3 scripts/sync_corpus.py
 
 没有初始化语料时 preset 仍能装载，但调用 `mocangli_search` 会得到明确提示，告诉你去运行什么命令。
 
+### 实时同步知乎新回答（可选）
+
+`sync_live.py` 用知乎登录态调用「作者回答」接口，从本地最新回答日期继续往前抓，只并入新 id。它使用 MIT 许可的 [zhihu-toolkit](https://github.com/KrisTHL181/zhihu-toolkit) 处理登录与签名。
+
+在本机终端里（建议用独立 venv，避免动系统 Python）：
+
+```sh
+cd "$DSH_PROFILE_DIR/node_modules/dsh-mocangli-brain"
+python3 -m venv data/live-venv
+data/live-venv/bin/pip install -r requirements-live.txt
+export ZHIHU_CLI_HOME="$PWD/data/zhihu-cli"
+data/live-venv/bin/zhihu auth paste
+data/live-venv/bin/python scripts/sync_live.py --check
+data/live-venv/bin/python scripts/sync_live.py
+```
+
+`zhihu auth paste` 会等你粘贴：在浏览器登录 `zhihu.com` → F12 → Network → 选一个 `www.zhihu.com` 的请求 → 复制完整 **Cookie**（含 `d_c0`、`z_c0`）或 Copy as cURL，粘贴后按 Ctrl+D。登录态存在 `data/zhihu-cli/`（已 `.gitignore`），不会进仓库。也可以不建 venv；如果你已经把 `zhihu` 命令装在 PATH，直接 `zhihu auth paste` 即可。
+
+`--check` 只报告候选新回答，不写文件。去掉 `--check` 后会把**新增回答**并入本地语料并更新 `data/manifest.json`；不会自动改 `persona.md` 或 `docs/COGNITIVE_MODEL.md`，是否升格为模型修订仍按 [docs/UPDATE_PROTOCOL.md](docs/UPDATE_PROTOCOL.md) 评审。
+
 ### 开始用
 
 新建 Session，在 agent preset 选择器里选 **墨苍离 · 认知模型**（已有会话不会自动切换）。然后可以问：
@@ -73,13 +93,13 @@ python3 scripts/sync_corpus.py
 
 若问“他怎么看/说过什么”，agent 会先查本地语料，再区分原文、归纳和它自己的推演。涉及最新事实，会用网页工具核对。
 
-## 语料（当前快照）
+## 语料（快照 + 实时补充）
 
 - 作者：[墨苍离](https://www.zhihu.com/people/canglimo)，知乎 uid / url_token：`canglimo`。
 - 来源：公开数据集 [KrisTHL181/zhihu-qa](https://huggingface.co/datasets/KrisTHL181/zhihu-qa)（9,229,394 条知乎回答，采集窗口约 2026-10-15 至 2026-10-22）。
-- 过滤条件：`author_token = 'canglimo'`，得到 **842 篇回答**。
-- 时间：2016-08-21 至 2026-10-17；总字符数 877,776；合计 1,202,968 赞同；842 条回答对应 842 个不同问题。
-- 这不是他的全部回答：数据集记录的快照中作者公开回答总数为 **8,168**。数据集有“作者路径最多 200 条、问题路径 ≥50 赞、正文 ≥200 字”等筛选，因此这是**高赞偏置的样本**，不是全量档案。不能由此推断“没检索到 = 没说过”。
+- 公共数据集按 `author_token = 'canglimo'` 过滤得到 **842 篇**（截至 2026-10-17）；2026-12-21 用登录态从知乎作者接口补入 **273 篇**，当前共 **1,115 篇**。
+- 时间：2016-08-21 至 2026-12-20；总字符数 1,307,493；合计 1,250,627 赞同；1,115 条回答对应 1,115 个不同问题。
+- 这不是他的全部回答：数据集记录的快照中作者公开回答总数为 8,168，2026-12-21 实时主页显示 **8,428**。数据集有“作者路径最多 200 条、问题路径 ≥50 赞、正文 ≥200 字”等筛选，因此基础样本是**高赞偏置**的，仍不是全量档案。不能由此推断“没检索到 = 没说过”。
 - 机器可读信息在 `data/manifest.json`；原始响应在 `data/raw/`（不提交）。
 - 数据集对数据库层面采用 ODC-BY 1.0；**回答正文的著作权仍归原作者**。本项目只在本地按需获取，不把正文置于 MIT 或再分发。见 [DATA_NOTICE.md](DATA_NOTICE.md)。
 
@@ -91,7 +111,7 @@ python3 scripts/sync_corpus.py
 | `cordis.patch.yml` | 由 `scripts/build_bundle.py` 从 persona 生成，注册 preset 与插件 |
 | `index.js` | preset 内注册 `mocangli_search` / `mocangli_read`；零第三方依赖的 bigram BM25；懒加载语料 |
 | `data/manifest.json` | 语料数量、日期范围、来源快照、哈希与最近检查时间（已提交） |
-| `data/answers.jsonl` | 842 条清洗后的回答（本地生成，不提交） |
+| `data/answers.jsonl` | 1,115 条清洗后的回答（本地生成，不提交） |
 | `docs/COGNITIVE_MODEL.md` | 认知模型、证据、内部张力与边界 |
 | `docs/EVALUATION.md` | 验收记录、限制与复测方法 |
 | `docs/UPDATE_PROTOCOL.md` | 发现新回答后的增量评审与迭代流程 |
@@ -99,6 +119,8 @@ python3 scripts/sync_corpus.py
 | `docs/CHANGELOG.md` | 每次语料/模型修订的日期、原因与变更 |
 | `scripts/selftest.mjs` | 无模型自测（结构、语料、引用、检索、读取） |
 | `scripts/sync_corpus.py` | 增量同步与 manifest 更新 |
+| `scripts/sync_live.py` | 知乎登录态实时增量同步（需要 `requirements-live.txt`） |
+| `requirements-live.txt` | 实时同步的可选依赖（固定 `zhihu-toolkit==0.5.0`） |
 | `icon.svg` | 原创建模图标（双脑叶 + 节点网络） |
 | `LICENSE` | MIT（仅覆盖原创代码、提示词和文档表达） |
 | `DATA_NOTICE.md` | 数据版权、署名与使用边界 |

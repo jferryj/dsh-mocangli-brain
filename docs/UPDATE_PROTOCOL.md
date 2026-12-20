@@ -4,6 +4,26 @@
 
 **这不是实时知乎同步。** 上游数据集可能滞后数周；它没变化不等于作者当天没有回答。需要跟踪作者每日新回答时，必须另接知乎登录态 API 或人工导出的来源，并单独留档。
 
+## 0. 实时知乎来源
+
+安装可选依赖并登录一次：
+
+```sh
+python3 -m venv data/live-venv
+data/live-venv/bin/pip install -r requirements-live.txt
+export ZHIHU_CLI_HOME="$PWD/data/zhihu-cli"
+data/live-venv/bin/zhihu auth paste
+```
+
+之后：
+
+```sh
+data/live-venv/bin/python scripts/sync_live.py --check   # 只检查，不写语料
+data/live-venv/bin/python scripts/sync_live.py           # 并入新增回答
+```
+
+`sync_live.py` 以 `data/manifest.json` 的 `last_created` 为断点，从知乎作者接口拉取更新的回答，只合并新 id。知乎登录态缓存在 `data/zhihu-cli/`（不提交），脚本不会打印或写入仓库。公开快照同步和实时同步互相独立；任一新回答进入语料后，都要先评审再决定是否改模型。
+
 ## 1. 触发与增量抓取
 
 以下命令都在本仓库根目录（`mocangli-brain/`）运行：
@@ -60,12 +80,12 @@ node scripts/selftest.mjs
 - 用 `plugin_manager` 对 `include:preset-mocangli-brain` 调用 `set_plugin enabled:true` 触发重载（或重新安装 bundle），新开 session 使用新版本。已有 session 不会自动换 prompt。
 - 如果没有新回答，不修改模型、不升级版本；只保留检查记录 (sync-log) 即可。
 
-## 5. 本轮结论（2026-12-17）
+## 5. 最近一次结果（2026-12-21）
 
-`sync_corpus.py --check` 和同步均得到：
+公开快照仍是 842 条（数据集未变）；登录态实时接口从 2026-10-17 起取到 274 条，去重后**新增 273 条**，语料变为 **1,115 条**（1,307,493 字符，2026-12-20 为止；实时主页显示作者共 8,428 篇回答）。
 
-```
-new: 0 · changed: 0 · absent-from-latest: 0
-```
+本轮按协议评审后，保留八条公理，增补三项动作进 `persona.md` / `docs/COGNITIVE_MODEL.md`：
 
-数据源 `dataset_sha=0b617c7fb65b2e56a0eb082d50506596bf07d0ff` 未变，仍为 842 条。因此本轮**未改认知模型与系统提示**，只补上增量同步、manifest 与评审协议。
+1. 用“临近可能”和约三个月的反馈周期替代空泛长期主义；
+2. 旧定义卡住时，先小成本行动，再由反馈倒推定义；
+3. 对自己诚实，承认知道与做到之间的差距；劝告先看对方的真实资源与退路。
