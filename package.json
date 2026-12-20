@@ -1,9 +1,9 @@
 {
   "name": "dsh-mocangli-brain",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": false,
   "license": "MIT",
-  "description": "以知乎作者墨苍离 842 篇公开回答提炼的认知模型 agent preset，附带本地语料检索。",
+  "description": "以知乎作者墨苍离的公开回答提炼的认知模型 agent preset，附带本地语料检索。",
   "homepage": "https://github.com/jferryj/dsh-mocangli-brain#readme",
   "repository": {
     "type": "git",

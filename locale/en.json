@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Mocangli cognitive model",
-    "description": "A runnable agent preset distilled from 842 public Zhihu answers by Mocangli, with two local corpus retrieval tools.",
+    "description": "A runnable agent preset distilled from 1,115 public Zhihu answers by Mocangli, with two local corpus retrieval tools.",
     "detail": "docs/DETAIL.md"
   }
 }

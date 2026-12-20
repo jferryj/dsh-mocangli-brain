@@ -25,6 +25,7 @@
 - 按 `UPDATE_PROTOCOL.md` 评审新增材料后：八条公理保留，新增“临近可能 / 三个月反馈”“行动先于定义”“对自己诚实”三个认知动作写入 `persona.md`，并更新 `docs/COGNITIVE_MODEL.md` 的证据与统计。
 - 版本升到 `1.1.0`；`cordis.patch.yml` 由更新后的 persona 重建。
 - 同步后 `node scripts/selftest.mjs --require-data` 通过：`1115 answers, 1307493 chars, 12 cited URLs verified, 2 tools`。同时修复了自测用 JS UTF-16 长度与 Python 码点计数不一致的问题（3 个 emoji 造成的 3 字符差）。
+- v1.1.1 补查发现预设展示描述、locale、工具描述仍写“842 篇”；已全部改为 1,115，并让 `build_bundle.py` 从 manifest 动态读取当前篇数。实际语料在 v1.1.0 就是 1,115 条。
 
 ## 增量检查（2026-12-17 11:12 +08:00）
 

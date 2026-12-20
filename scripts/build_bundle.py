@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_NAME = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["name"]
+MANIFEST_COUNTS = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))["counts"]
 
 
 def scalar(value: object) -> str:
@@ -68,7 +69,7 @@ def main() -> None:
                     "config": {
                         "id": "mocangli-brain",
                         "name": "墨苍离 · 认知模型",
-                        "description": "从墨苍离 842 篇公开回答提炼的认知操作系统，附两件本地语料检索工具；不是他本人。",
+                        "description": f"从墨苍离 {MANIFEST_COUNTS['answers']:,} 篇公开回答提炼的认知操作系统，附两件本地语料检索工具；不是他本人。",
                         "order": 20,
                         "plugins": [
                             {
