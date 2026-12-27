@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-27 — v1.1.2 适配 DSH 0.4
+
+- 将 `engines.dsh` 从 `^0.3.0-rc.3` 更新为 `^0.4.0-rc.1`，修复 DSH 0.4.0-rc.1 因版本不兼容而拒绝加载的问题。
+- 按 DSH 0.4.0-rc.1 的升级说明核对本插件所用接口：`ctx.tools.register` / `ToolDefinition` 仍兼容，preset 未引用已移除的 `@deepseek-ai/dsh-agent-tool-presentation`，其余升级项不涉及本插件。
+- README 与发布说明同步为 DSH `0.4.x` 要求。本次只做兼容性修复，不改语料、模型、persona 或工具实现。
+
 ## 2026-12-21 — v1.1.1 修正展示计数
 
 - 修正 preset 描述、locale 中英文描述、工具描述、包描述中残留的“842 篇”旧计数。

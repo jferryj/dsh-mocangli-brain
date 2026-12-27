@@ -16,7 +16,7 @@ npm pack --dry-run             # 打包清单不应含 answers.jsonl、raw 或 .
 
 - `data/answers.jsonl`、`data/raw/`、`data/sync-log.jsonl`、`node_modules/` 都在 `.gitignore` 中。
 - `package.json` 的 `private` 为 `false`，`license` 为 `MIT`，`name` 是 `dsh-mocangli-brain`。
-- `engines.dsh` 是 `^0.3.0-rc.3`（从当前 DSH 版本得出；DSH 升级后请按新版本重新验证）。
+- `engines.dsh` 是 `^0.4.0-rc.1`（从当前 DSH 0.4.0-rc.1 版本得出；DSH 升级后请按新版本重新验证）。
 - `DATA_NOTICE.md` 保留原作者、数据集来源、ODC-BY 和“正文著作权仍归原作者”的说明。
 - README 写明非官方、不代表作者、不得把回答正文再分发。
 

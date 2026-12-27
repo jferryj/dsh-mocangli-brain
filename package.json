@@ -1,6 +1,6 @@
 {
   "name": "dsh-mocangli-brain",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": false,
   "license": "MIT",
   "description": "以知乎作者墨苍离的公开回答提炼的认知模型 agent preset，附带本地语料检索。",
@@ -20,7 +20,7 @@
     "mocangli"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "dsh": "^0.4.0-rc.1"
   },
   "type": "module",
   "exports": {
