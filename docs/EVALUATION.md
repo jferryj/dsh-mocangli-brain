@@ -10,6 +10,7 @@
 - 修正后复跑 `--check`（since=2026-12-27）：`fetched=3 new=0`，确认无遗漏。
 - 评审：不推翻八条公理。新增「认知卸载」写进 `persona.md` 行动清单（语料 4 篇提及）；「聪明/智慧」「先写验收标准」「贫困循环」写入 `docs/COGNITIVE_MODEL.md` 的 12 月下旬证据段。
 - `python3 scripts/build_bundle.py` 成功；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1140 answers, 1323025 chars, 18 cited URLs verified, 2 tools`。`python3 -m py_compile scripts/sync_live.py` 通过。
+- 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#c90483068e65893eccdd620c13d0ecf9cc27bcb3`，安装目录已是 v1.2.0；返回 `application: restart-required`（unmanaged-plugin），当前进程仍持有旧插件实例，重启 DSH 后新 preset 才生效。安装器再次清空 `data/answers.jsonl`，已从工作区副本恢复（SHA-256 `5ce97cfef1e20d8984e689954ee62074957c7fe8bf9cf8164ede741b435847d8`），安装版 selftest 通过。
 
 ## DSH 0.4.0-rc.1 兼容验收（2026-12-27）
 
