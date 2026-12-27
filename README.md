@@ -38,6 +38,8 @@ https://github.com/jferryj/dsh-mocangli-brain#<40-char-commit>
 
 DSH 也提供 `plugin_manager install_bundle`，其 `target` 可以传同一个安装地址。
 
+> **更新 / 重装提示**：安装器会替换 profile 下的插件目录，`data/answers.jsonl`、`data/zhihu-cli/` 等本地生成文件不会保留。先备份，或重装后重新运行 `scripts/sync_corpus.py` / `scripts/sync_live.py`，再运行 `node scripts/selftest.mjs --require-data` 复核。
+
 ### 方式 B：发布到 npm 后安装
 
 维护者执行 `npm publish --access public` 后，别人在 **Plugins / 插件 → Add plugin** 里填包名：

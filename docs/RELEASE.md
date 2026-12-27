@@ -36,6 +36,8 @@ https://github.com/jferryj/dsh-mocangli-brain#<SHA>
 
 Git 安装的 `update` 只支持这种完整 commit 固定的来源；只写分支/tag 能装，但不能走 `updateBundle` 的 Git 更新路径。
 
+更新 / 重装会替换 `node_modules` 下的包目录，`data/answers.jsonl` 与可选的 `data/zhihu-cli/` 会丢失。更新前先备份，或在重装后重跑 `scripts/sync_corpus.py` / `scripts/sync_live.py`；不要把这些本地文件提交。
+
 后续版本的常规推送流程（远端 `origin` 已配置）：
 
 ```sh

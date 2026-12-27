@@ -1,6 +1,14 @@
 # 验收记录
 
-初始验收：2026-12-17；实时增量验收：2026-12-21（Asia/Shanghai）
+初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27（Asia/Shanghai）
+
+## DSH 0.4.0-rc.1 兼容验收（2026-12-27）
+
+- 故障：DSH `0.4.0-rc.1` 提示 `dsh-mocangli-brain@1.1.1` 不兼容（插件 `engines.dsh` 是 `^0.3.0-rc.3`）。
+- 修复：v1.1.2 将 `engines.dsh` 改为 `^0.4.0-rc.1`。按 DSH 0.4.0-rc.1 升级说明核对：本插件只调用 `ctx.tools.register`（0.4 签名仍兼容），preset 未引用已移除的 `@deepseek-ai/dsh-agent-tool-presentation`（继承宿主原生工具注册树），其余升级项不涉及本插件。
+- 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#b08ae4764610ccf8ca82ece2ec0c8cf47e9596c7`，返回 `application: applied`；UI 插件页显示 v1.1.2「运行中」，preset 选择器显示「墨苍离 · 认知模型」及 1,115 篇描述。
+- 端到端：新建会话、选择该 preset，调用 `mocangli_search(query="模糊耐受度", limit=1)` 返回 `total=94`，首条为 `1992622882954687289`（2026-01-08，3755 赞）；`node scripts/selftest.mjs --require-data` 通过。
+- 重装后公开包不含回答正文；已从工作区本地副本恢复 `data/answers.jsonl`（SHA-256 `4947ecec6036c0f5911d5a70b9e2d8d8e90ea3483266557d6dbf8624fbf0a531`，权限 600）再做上述实测。以后重装或升级需重新同步/恢复本地语料。
 
 ## 初始验收（2026-12-17）
 
