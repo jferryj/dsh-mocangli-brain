@@ -11,6 +11,9 @@ This uses the MIT-licensed `zhihu-toolkit` (https://github.com/KrisTHL181/zhihu-
 for authenticated, signed Zhihu requests. It stops at the newest date already in
 data/manifest.json (or --since), so later runs only fetch a short recent window.
 Login state lives in zhihu-toolkit's own private cache, not in this repository.
+New candidates are checked for Zhihu's ``answer_type``: ``paid_column_content``
+returns only a paywall preview (even when ``content_need_truncated`` is false),
+so those rows are skipped instead of being stored as full answers.
 """
 
 from __future__ import annotations
@@ -37,6 +40,25 @@ def fail(message: str) -> None:
 
 def iso_date(seconds: int) -> str:
     return datetime.fromtimestamp(int(seconds), TZ).strftime("%Y-%m-%d")
+
+
+def fetch_answer_type(answer_id: str) -> str | None:
+    """Return Zhihu's answer_type for one answer, or None if it cannot be verified."""
+    # zhihu-toolkit's member-answers parser drops answer_type. paid_column_content
+    # rows return only a preview even though content_need_truncated is false, so
+    # check the answer detail endpoint before treating a new row as full text.
+    from zhihu_cli.content.handlers.requests import session
+
+    try:
+        response = session.get(
+            f"https://www.zhihu.com/api/v4/answers/{answer_id}",
+            params={"include": "answer_type"},
+            timeout=20,
+        )
+        response.raise_for_status()
+        return str(response.json().get("answer_type") or "") or None
+    except Exception:
+        return None
 
 
 def normalize_live_item(item: dict) -> dict | None:
@@ -141,9 +163,29 @@ def main() -> None:
         else:
             normalized.append(row)
     by_id = {row["id"]: row for row in normalized}
-    new_rows = [row for row in by_id.values() if row["id"] not in existing_ids]
+    candidates = [row for row in by_id.values() if row["id"] not in existing_ids]
+
+    paid_rows = []
+    unverified_ids = []
+    for row in candidates:
+        kind = fetch_answer_type(row["id"])
+        if kind is None:
+            unverified_ids.append(row["id"])
+        elif kind == "paid_column_content":
+            paid_rows.append(row)
+    if unverified_ids:
+        fail(
+            "无法核对以下新回答是否为付费专栏节选（answer_type 查询失败）；"
+            f"本次未写入语料，请稍后重试：{', '.join(unverified_ids[:5])}"
+        )
+    paid_ids = {row["id"] for row in paid_rows}
+    new_rows = [row for row in candidates if row["id"] not in paid_ids]
 
     print(f"zhihu live: since={since} fetched={len(fetched)} valid={len(normalized)} skipped={skipped}")
+    if paid_rows:
+        print(f"skipped paid-column previews: {len(paid_rows)} (not merged as full answers)")
+        for row in paid_rows:
+            print(f"  {iso_date(row['created_time'])} · {row['id']} · {row['question'][:80]}")
     print(f"new answers: {len(new_rows)}")
     if new_rows:
         print_new(new_rows)
@@ -154,8 +196,9 @@ def main() -> None:
 
     if not new_rows:
         append_log({"checked_at": now_iso(), "source": "zhihu-live", "status": "unchanged", "since": since,
-                    "fetched": len(fetched), "new_ids": [], "answers": len(existing_rows)})
-        print("没有新增；本地语料不变。")
+                    "fetched": len(fetched), "new_ids": [], "skipped_paid_ids": sorted(paid_ids),
+                    "answers": len(existing_rows)})
+        print("没有可并入的新回答；本地语料不变。")
         return
 
     merged = existing_rows + new_rows
@@ -187,12 +230,14 @@ def main() -> None:
         "since": since,
         "fetched": len(fetched),
         "new_answers": len(new_rows),
+        "skipped_paid_previews": len(paid_rows),
         "newest_created": iso_date(newest),
         "author_total_answers_at_check": live_total,
     }
     MANIFEST_PATH.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     append_log({"checked_at": checked_at, "source": "zhihu-live", "status": "changed", "since": since,
-                "fetched": len(fetched), "new_ids": sorted(row["id"] for row in new_rows), "answers": len(merged)})
+                "fetched": len(fetched), "new_ids": sorted(row["id"] for row in new_rows),
+                "skipped_paid_ids": sorted(paid_ids), "answers": len(merged)})
     print(f"已写入：{len(merged)} 条（本次 +{len(new_rows)}），manifest 已更新。")
     print("next: 按 docs/UPDATE_PROTOCOL.md 评审新内容；需要时更新 persona/docs/统计，再 build + selftest。")
 

@@ -22,7 +22,7 @@ data/live-venv/bin/python scripts/sync_live.py --check   # 只检查，不写语
 data/live-venv/bin/python scripts/sync_live.py           # 并入新增回答
 ```
 
-`sync_live.py` 以 `data/manifest.json` 的 `last_created` 为断点，从知乎作者接口拉取更新的回答，只合并新 id。知乎登录态缓存在 `data/zhihu-cli/`（不提交），脚本不会打印或写入仓库。公开快照同步和实时同步互相独立；任一新回答进入语料后，都要先评审再决定是否改模型。
+`sync_live.py` 以 `data/manifest.json` 的 `last_created` 为断点，从知乎作者接口拉取更新的回答，只合并新 id。知乎登录态缓存在 `data/zhihu-cli/`（不提交），脚本不会打印或写入仓库。公开快照同步和实时同步互相独立；任一新回答进入语料后，都要先评审再决定是否改模型。脚本会核对新回答的 `answer_type`：`paid_column_content` 只有付费墙前节选，不能当全文并入（即使 `content_need_truncated` 是 false），会被跳过并记入 sync-log。
 
 ## 1. 触发与增量抓取
 
@@ -80,7 +80,7 @@ node scripts/selftest.mjs
 - 用 `plugin_manager` 对 `include:preset-mocangli-brain` 调用 `set_plugin enabled:true` 触发重载（或重新安装 bundle），新开 session 使用新版本。已有 session 不会自动换 prompt。
 - 如果没有新回答，不修改模型、不升级版本；只保留检查记录 (sync-log) 即可。
 
-## 5. 最近一次结果（2026-12-21）
+## 5. 上一次结果（2026-12-21）
 
 公开快照仍是 842 条（数据集未变）；登录态实时接口从 2026-10-17 起取到 274 条，去重后**新增 273 条**，语料变为 **1,115 条**（1,307,493 字符，2026-12-20 为止；实时主页显示作者共 8,428 篇回答）。
 
@@ -89,3 +89,9 @@ node scripts/selftest.mjs
 1. 用“临近可能”和约三个月的反馈周期替代空泛长期主义；
 2. 旧定义卡住时，先小成本行动，再由反馈倒推定义；
 3. 对自己诚实，承认知道与做到之间的差距；劝告先看对方的真实资源与退路。
+
+## 6. 最近一次结果（2026-12-28）
+
+登录态实时接口从 2026-12-20 起取到 29 条候选，发现 27 条新回答。其中 2 条是 `paid_column_content`，只有付费墙前节选，未纳入全文语料；实际新增 25 篇。语料变为 **1,140 条**（1,323,025 字符，2016-08-21 至 2026-12-27；作者主页当时显示 8,455 篇回答）。
+
+按协议评审后没有新增公理或改变八步流程；在 `persona.md` 行动清单新增“认知卸载”，并在 `docs/COGNITIVE_MODEL.md` 记录“聪明/智慧”“先写验收标准”“贫困循环”等增量证据。`scripts/sync_live.py` 也加上了付费专栏节选的检测。

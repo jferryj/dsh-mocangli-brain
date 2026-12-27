@@ -1,6 +1,15 @@
 # 验收记录
 
-初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27（Asia/Shanghai）
+初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27；第二批实时增量验收：2026-12-28（Asia/Shanghai）
+
+## 第二批实时增量验收（2026-12-28）
+
+- `scripts/sync_live.py --check`（since=2026-12-20）返回 `fetched=29 valid=29 skipped=0 new=27`。
+- 逐条查 `answer_type`：其中 2 篇是 `paid_column_content`（`2118785407756325045`、`2119836032212510221`），正文只会返回付费墙前的节选，`content_need_truncated` 却仍为 false。首次同步曾把 2 篇预览当全文并入；已从 `answers.jsonl` 剔除并修正 manifest / sync-log。`sync_live.py` 现会对新回答查 `answer_type`：跳过付费专栏节选；无法核对时中止，不写语料。
+- 最终新增 25 篇完整回答：语料 1,115 → 1,140 条，1,307,493 → 1,323,025 字符，1,250,627 → 1,252,228 赞同，最新日期 2026-12-20 → 2026-12-27；2026-12-28 主页总回答数 8,455。
+- 修正后复跑 `--check`（since=2026-12-27）：`fetched=3 new=0`，确认无遗漏。
+- 评审：不推翻八条公理。新增「认知卸载」写进 `persona.md` 行动清单（语料 4 篇提及）；「聪明/智慧」「先写验收标准」「贫困循环」写入 `docs/COGNITIVE_MODEL.md` 的 12 月下旬证据段。
+- `python3 scripts/build_bundle.py` 成功；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1140 answers, 1323025 chars, 18 cited URLs verified, 2 tools`。`python3 -m py_compile scripts/sync_live.py` 通过。
 
 ## DSH 0.4.0-rc.1 兼容验收（2026-12-27）
 
