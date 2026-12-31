@@ -14,27 +14,27 @@
     "license": "ODC-BY 1.0 (database); answer text copyright remains with its author"
   },
   "counts": {
-    "answers": 1140,
-    "unique_questions": 1140,
-    "chars": 1323025,
-    "votes": 1252228,
+    "answers": 1145,
+    "unique_questions": 1145,
+    "chars": 1326037,
+    "votes": 1252701,
     "first_created": "2016-08-21",
-    "last_created": "2026-12-27",
+    "last_created": "2026-12-30",
     "author_total_answers_at_snapshot": 8168
   },
   "coverage_note": "Starts from the public-dataset high-engagement subset and adds new answers fetched live from Zhihu; not the author's complete archive.",
   "files": {
-    "answers_jsonl_sha256": "5ce97cfef1e20d8984e689954ee62074957c7fe8bf9cf8164ede741b435847d8"
+    "answers_jsonl_sha256": "74854c7e8e3b4b54916d697f32d334050dcc3390af8268e013d3f7281b0bf811"
   },
-  "last_checked_at": "2026-12-28T01:56:01+08:00",
+  "last_checked_at": "2026-12-31T16:21:44+08:00",
   "live_sync": {
     "via": "zhihu-toolkit authenticated member-answers API",
-    "last_checked_at": "2026-12-28T01:56:01+08:00",
-    "since": "2026-12-20",
-    "fetched": 29,
-    "new_answers": 25,
-    "newest_created": "2026-12-27",
-    "author_total_answers_at_check": 8455,
-    "skipped_paid_previews": 2
+    "last_checked_at": "2026-12-31T16:21:44+08:00",
+    "since": "2026-12-27",
+    "fetched": 12,
+    "new_answers": 5,
+    "skipped_paid_previews": 4,
+    "newest_created": "2026-12-30",
+    "author_total_answers_at_check": 8464
   }
 }
