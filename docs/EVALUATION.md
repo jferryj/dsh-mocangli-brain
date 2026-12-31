@@ -8,6 +8,7 @@
 - 最终新增 5 篇完整回答：语料 1,140 → 1,145 条，1,323,025 → 1,326,037 字符，1,252,228 → 1,252,701 赞同，最新日期 2026-12-27 → 2026-12-30；2026-12-31 主页总回答数 8,464。
 - 评审：八条公理、八步流程未改。新增「拒绝时不必把理由讲全」进 `persona.md` 行动清单（本次新回答 1 篇，另有 2026-07-21、2026-11-13、2026-06-07 等旧回答支持）；主要矛盾/精力配置、强弱与恐弱、阶层跨越清单、私密影像不可逆风险记入 `docs/COGNITIVE_MODEL.md`。
 - `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 7,848 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1145 answers, 1326037 chars, 26 cited URLs verified, 2 tools`。
+- 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#8a5e21c3d5e6d0a39bfd277736e6cd926afa4744`，安装目录已是 v1.3.0；返回 `application: restart-required`（unmanaged-plugin），当前进程仍持有旧插件实例，重启 DSH 后新 preset 才生效。安装器再次清空 `data/answers.jsonl`，已从工作区副本恢复（SHA-256 `74854c7e8e3b4b54916d697f32d334050dcc3390af8268e013d3f7281b0bf811`），安装版 selftest 通过；检索「私密视频」命中 2121563064185233618，「拒绝 解释」命中 2120877201222641580。
 
 ## 第二批实时增量验收（2026-12-28）
 
