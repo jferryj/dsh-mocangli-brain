@@ -34,7 +34,9 @@ data/live-venv/bin/python scripts/sync_free_columns.py --check   # 只检查，�
 data/live-venv/bin/python scripts/sync_free_columns.py           # 同步免费全文并标记试读
 ```
 
-脚本会打印 `paid columns`、`items`、`is_free items`、新增/更新的免费回答与文章数、被标记的试读行数。当前 5 个付费专栏、541 条去重 items、46 条 `is_free=1`（38 篇回答 + 8 篇文章）；免费内容与试读的计数由 manifest 的 `paid_column_free_full_answers`、`paid_column_free_full_articles`、`paid_column_free_previews` 分列。
+脚本会打印 `paid columns`、`items`、`is_free items`、新增/更新的免费回答与文章数、被标记的试读行数。当前 5 个付费专栏、542 条去重 items、47 条 `is_free=1`（39 篇回答 + 8 篇文章）；免费内容与试读的计数由 manifest 的 `paid_column_free_full_answers`、`paid_column_free_full_articles`、`paid_column_free_previews` 分列。
+
+注意：这里的“免费条目”包含回答和文章。专栏页的“免费”标识也会标在回答上；按 `type=article` 统计的免费文章是 8 篇，不要和 47 条免费条目混为一谈（例如《关系主权》27 条免费条目中只有 1 篇是文章，其余 26 条是回答）。
 
 ## 1. 触发与增量抓取
 
@@ -131,8 +133,8 @@ node scripts/selftest.mjs
 
 付费试读只保存公开 `content`，不采用 `paid_info.content`，并标记 `content_scope=paid_column_free_preview`、`is_partial=true`。评审未改八条公理、八步流程与 persona 行动清单；只在 persona 阅读规则补充“付费试读不是全文，引用需注明”。`scripts/sync_live.py`、`index.js`、`scripts/selftest.mjs` 和 manifest 统计都加入了试读区分；版本升至 1.4.0。后来按专栏 `is_free` 复核发现这 6 条中 3 条其实是免费全文（已在 v1.5.0 补全），另外 3 条仍为试读。
 
-## 9. 最近一次结果（2027-01-01，v1.5.0）
+## 9. 最近一次结果（2027-01-01，v1.6.0）
 
-用 `scripts/sync_free_columns.py` 扫描作者的 5 个付费专栏：各专栏原始分页共 543 条、其中 2 条重复，去重后 541 条 items；其中 46 条 `is_free=1`（38 篇回答 + 8 篇文章）。补全 11 篇已有免费回答，新增 27 篇免费回答和 8 篇免费文章；非免费的 80 条付费回答（77 条原有 + v1.4.0 新增的 3 条）标记为试读节选。另保留 1 篇 2026-12-31 的新全文。
+`sync_free_columns.py` 首次扫描 5 个付费专栏：原始分页 543 条、去重后 541 条 items，46 条 `is_free=1`（38 篇回答 + 8 篇文章）；补全 11 篇已有回答，新增 27 篇回答和 8 篇文章，80 条非免费付费回答标记为试读节选。
 
-最终语料 **1,187 条**（1,099 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选）；1,507,500 字符；1,263,559 赞同；2016-08-21 至 2026-12-31；作者主页显示 8,465 篇回答。八条公理、八步流程和 persona 行动清单未改；新增 `scripts/sync_free_columns.py`，`index.js` 的 search/read 增加 `kind`，manifest 区分全文、文章和试读；版本升至 1.5.0。
+随后再次检查（2027-01-01 16:32）：items 542（+1），`is_free=1` 47 条（+1 回答，39 篇回答 + 8 篇文章）；新增 1 篇 2027-01-01 的免费回答（`2122304218551930957`）。最终语料 **1,188 条**（1,100 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选）；1,508,816 字符；1,263,634 赞同；2016-08-21 至 2027-01-01；作者主页显示 8,466 篇回答。八条公理、八步流程和 persona 行动清单未改；版本升至 1.6.0。

@@ -5,11 +5,13 @@
 ## 付费专栏免费全文验收（2027-01-01）
 
 - 通过 `column-contributions`（该接口需要 `skip_app_headers=True`，否则 500）确认作者只有 **5 个付费专栏**；扫描 5 个专栏原始分页共 543 条、去重后 **541 条 items**，按 items 的 `is_free` 得到 **46 条免费内容**：38 篇回答 + 8 篇文章。
+- 再次检查（2027-01-01 16:32）：items 变为 **542**（+1），`is_free` 47 条（39 篇回答 + 8 篇文章）；新增 1 篇 2027-01-01 的免费回答 `2122304218551930957`（75 赞、1,316 字）。`sync_live.py` 先将其作为付费回答预览并入，`sync_free_columns.py` 随后按 `is_free` 升级为免费全文。
 - `python3 scripts/sync_free_columns.py --check` 输出：`paid columns: 5; items: 541; is_free items: 46 (38 answers + 8 articles)`；`free added: 27 answers + 8 articles; free updated: 11 answers + 0 articles; preview rows marked: 80`。
 - 免费全文取 `is_free=1` 条目的 `paid_info.content`（转换为 Markdown）；非免费条目的 `paid_info.content` 不写入。80 条非免费付费回答（77 条原有 + v1.4.0 新增的 3 条）保留公开 `content` 并标记 `content_scope=paid_column_free_preview`、`is_partial=true`、`is_free=false`；另有 3 条 v1.4.0 的“试读”复核为免费全文并补全。
-- 语料：1,152 → **1,187 条** = 1,099 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选；字符 1,339,245 → 1,507,500；赞同 1,253,328 → 1,263,559；时间范围 2016-08-21 至 2026-12-31；作者主页 8,465。同步后还统一修正了 42 条旧试读条目的 `chars` 字段与正文长度不一致（manifest 总字符数不变）。
+- 语料：1,152 → **1,188 条** = 1,100 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选；字符 1,339,245 → 1,508,816；赞同 1,253,328 → 1,263,634；时间范围 2016-08-21 至 2027-01-01；作者主页 8,466。同步后还统一修正了 42 条旧试读条目的 `chars` 字段与正文长度不一致（manifest 总字符数不变）。
 - 评审：八条公理、八步流程与 persona 行动清单未改；`persona.md` 阅读规则补充 `kind: article` 与 `partial: true` 的引用边界。`index.js` 的 search/read 增加 `kind`；manifest counts 改为 `documents` / `answers` / `articles` / `full_*` 等；`scripts/sync_corpus.py` 保护补全行不被公开快照覆盖。
-- `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 8,073 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1187 documents (1179 answers + 8 articles; 1107 full + 80 partial previews), 1507500 chars, 27 cited URLs verified, 2 tools`。
+- 口径：`paid_column_free_full_articles=8` 只统计 `type=article` 的免费文章；免费条目合计 47（39 篇回答 + 8 篇文章）。专栏页的“免费”标识也会出现在回答上：例如《关系主权》的 27 条免费条目里仅 1 篇是文章，其余 26 条是回答，均已在语料中为全文。
+- `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 8,073 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1188 documents (1180 answers + 8 articles; 1108 full + 80 partial previews), 1508816 chars, 27 cited URLs verified, 2 tools`。
 - 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#74b704e1eda7c45b87eddc6832576efc2689a657`，安装目录已是 v1.5.0；返回 `application: restart-required`（unmanaged-plugin），重启 DSH 后新 preset 才生效。安装器再次清空 `data/answers.jsonl`，已从工作区副本恢复（SHA-256 `1e68f618bc659045a04f277fe34930668ee6a83f26fa91a8f9030fd7ea3657e6`），安装版 selftest 通过。实测：截图那篇 `2102053242276406734` 现为免费全文（`partial=false`，7,759 字），文章 `2115828709919810673` 为 `kind=article`（18,945 字），`2121670871911813436` 仍为试读（`partial=true`）。
 
 ## 付费专栏免费试读纳入验收（2027-01-01）

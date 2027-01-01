@@ -14,40 +14,40 @@
     "license": "ODC-BY 1.0 (database); answer text copyright remains with its author"
   },
   "counts": {
-    "documents": 1187,
-    "answers": 1179,
+    "documents": 1188,
+    "answers": 1180,
     "articles": 8,
-    "full_answers": 1099,
+    "full_answers": 1100,
     "full_articles": 8,
-    "full_documents": 1107,
+    "full_documents": 1108,
     "paid_column_free_previews": 80,
-    "paid_column_free_full_answers": 38,
+    "paid_column_free_full_answers": 39,
     "paid_column_free_full_articles": 8,
-    "unique_questions": 1179,
-    "chars": 1507500,
-    "votes": 1263559,
+    "unique_questions": 1180,
+    "chars": 1508816,
+    "votes": 1263634,
     "first_created": "2016-08-21",
-    "last_created": "2026-12-31",
+    "last_created": "2027-01-01",
     "author_total_answers_at_snapshot": 8168
   },
   "coverage_note": "Starts from the public-dataset high-engagement subset and adds new answers fetched live from Zhihu; not the author's complete archive.",
   "files": {
-    "answers_jsonl_sha256": "1e68f618bc659045a04f277fe34930668ee6a83f26fa91a8f9030fd7ea3657e6"
+    "answers_jsonl_sha256": "dc6424f50fc9106160b49cd2d18d34af1d4d9c0e9588ce781a851b534fb18919"
   },
-  "last_checked_at": "2027-01-01T10:20:15+08:00",
+  "last_checked_at": "2027-01-01T16:32:47+08:00",
   "live_sync": {
     "via": "zhihu-toolkit authenticated member-answers API",
-    "last_checked_at": "2027-01-01T09:59:40+08:00",
-    "since": "2026-12-20",
-    "fetched": 39,
-    "new_answers": 1,
-    "new_paid_previews": 6,
-    "newest_created": "2026-12-31",
-    "author_total_answers_at_check": 8465
+    "last_checked_at": "2027-01-01T16:31:03+08:00",
+    "since": "2026-12-31",
+    "fetched": 3,
+    "new_answers": 0,
+    "new_paid_previews": 1,
+    "newest_created": "2027-01-01",
+    "author_total_answers_at_check": 8466
   },
   "paid_columns_sync": {
     "via": "Zhihu column-contributions + column items API (is_free flag)",
-    "last_checked_at": "2027-01-01T10:20:15+08:00",
+    "last_checked_at": "2027-01-01T16:32:47+08:00",
     "column_count": 5,
     "columns": [
       {
@@ -71,9 +71,9 @@
         "title": "认知的语义解析与语义训练基础"
       }
     ],
-    "items": 541,
-    "free_items": 46,
-    "free_answers": 38,
+    "items": 542,
+    "free_items": 47,
+    "free_answers": 39,
     "free_articles": 8
   }
 }
