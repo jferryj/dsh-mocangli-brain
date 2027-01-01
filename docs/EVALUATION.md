@@ -13,6 +13,7 @@
 - 口径：`paid_column_free_full_articles=8` 只统计 `type=article` 的免费文章；免费条目合计 47（39 篇回答 + 8 篇文章）。专栏页的“免费”标识也会出现在回答上：例如《关系主权》的 27 条免费条目里仅 1 篇是文章，其余 26 条是回答，均已在语料中为全文。
 - `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 8,073 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1188 documents (1180 answers + 8 articles; 1108 full + 80 partial previews), 1508816 chars, 27 cited URLs verified, 2 tools`。
 - 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#74b704e1eda7c45b87eddc6832576efc2689a657`，安装目录已是 v1.5.0；返回 `application: restart-required`（unmanaged-plugin），重启 DSH 后新 preset 才生效。安装器再次清空 `data/answers.jsonl`，已从工作区副本恢复（SHA-256 `1e68f618bc659045a04f277fe34930668ee6a83f26fa91a8f9030fd7ea3657e6`），安装版 selftest 通过。实测：截图那篇 `2102053242276406734` 现为免费全文（`partial=false`，7,759 字），文章 `2115828709919810673` 为 `kind=article`（18,945 字），`2121670871911813436` 仍为试读（`partial=true`）。
+- 升级安装 v1.6.0：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#282307932bdc95e533858609651ee4a554cc00c8`；首次 GitHub 拉取超时，重试成功；安装目录已是 v1.6.0，返回 `application: restart-required`。安装器再次清空 `data/answers.jsonl`，已从工作区恢复（SHA-256 `dc6424f50fc9106160b49cd2d18d34af1d4d9c0e9588ce781a851b534fb18919`），安装版 selftest 通过；实测新增免费回答 `2122304218551930957` 为 `partial=false`，《关系主权》中的免费回答样本 `2074956389114439161`、`2036798673229763607` 也都是 `partial=false`。
 
 ## 付费专栏免费试读纳入验收（2027-01-01）
 
