@@ -9,6 +9,7 @@
 - 最终语料 1,152 条（1,146 篇全文 + 6 篇付费试读）：1,145 → 1,152；1,326,037 → 1,339,245 字符；1,252,701 → 1,253,328 赞同；最新日期 2026-12-30 → 2026-12-31；2027-01-01 主页总回答数 8,465。manifest 单列 `full_answers` 与 `paid_column_free_previews`。
 - 评审：八条公理、八步流程和 persona 行动清单未改；`persona.md` 阅读规则补充“`partial: true` 是付费专栏公开免费试读节选，不是全文，引用需注明”。`index.js` 的 search/read 输出 `partial` 标记；`scripts/selftest.mjs` 增加试读校验。
 - `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 7,956 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1152 answers (1146 full + 6 paid-column free previews), 1339245 chars, 27 cited URLs verified, 2 tools`。
+- 安装：`plugin_manager install_bundle` 指向 `github:jferryj/dsh-mocangli-brain#d4ce40ba2e876e5066f3792576b2cea62dcb2ba6`，安装目录已是 v1.4.0；返回 `application: restart-required`（unmanaged-plugin），当前进程仍持有旧插件实例，重启 DSH 后新 preset 才生效。安装器再次清空 `data/answers.jsonl`，已从工作区副本恢复（SHA-256 `2235d1557081b7bcd3fe01db26ec190ae0b6bf743fc9a7523eff2c7113c54b6b`），安装版 selftest 通过；检索「勇敢 鲁莽」命中 `2118785407756325045` 且 `partial=true`，读取该条同样返回 `partial=true`。
 
 ## 第三批实时增量验收（2026-12-31）
 
