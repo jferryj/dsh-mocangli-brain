@@ -1,6 +1,14 @@
 # 验收记录
 
-初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27；第二批实时增量验收：2026-12-28；第三批实时增量验收：2026-12-31（Asia/Shanghai）
+初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27；第二批实时增量验收：2026-12-28；第三批实时增量验收：2026-12-31；付费专栏免费试读纳入验收：2027-01-01（Asia/Shanghai）
+
+## 付费专栏免费试读纳入验收（2027-01-01）
+
+- 旧逻辑把 `paid_column_content` 整篇跳过；本次改为只纳入公开的 `content` 免费试读节选，并标记 `answer_type=paid_column_content`、`content_scope=paid_column_free_preview`、`is_partial=true`。不采用 `paid_info.content`：其中 3 条的 `paid_info.content` 更长且结尾完整，但 `has_purchased=false`，可能是付费正文。
+- `scripts/sync_live.py --check --since 2026-12-20` 返回 `fetched=39 valid=39 skipped=0`；`new full answers: 1`（`2122009729828393200`）；`new paid-column free previews: 6`（`2118785407756325045`、`2119836032212510221`、`2121357709907968933`、`2121651237527541590`、`2121670871911813436`、`2121998175678616368`）。
+- 最终语料 1,152 条（1,146 篇全文 + 6 篇付费试读）：1,145 → 1,152；1,326,037 → 1,339,245 字符；1,252,701 → 1,253,328 赞同；最新日期 2026-12-30 → 2026-12-31；2027-01-01 主页总回答数 8,465。manifest 单列 `full_answers` 与 `paid_column_free_previews`。
+- 评审：八条公理、八步流程和 persona 行动清单未改；`persona.md` 阅读规则补充“`partial: true` 是付费专栏公开免费试读节选，不是全文，引用需注明”。`index.js` 的 search/read 输出 `partial` 标记；`scripts/selftest.mjs` 增加试读校验。
+- `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 7,956 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1152 answers (1146 full + 6 paid-column free previews), 1339245 chars, 27 cited URLs verified, 2 tools`。
 
 ## 第三批实时增量验收（2026-12-31）
 

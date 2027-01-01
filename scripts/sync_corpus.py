@@ -152,6 +152,7 @@ def write_corpus(rows: list[dict]) -> str:
 def build_manifest(rows: list[dict], *, source_sha: str | None, source_modified: str | None,
                    author_total: int | None, checked_at: str, answers_sha: str | None = None) -> dict:
     timestamps = [int(r["created_time"]) for r in rows if r.get("created_time")]
+    partial_rows = [r for r in rows if r.get("content_scope") == "paid_column_free_preview"]
     return {
         "version": 1,
         "author": {"name": AUTHOR_NAME, "url_token": AUTHOR, "url": "https://www.zhihu.com/people/canglimo"},
@@ -165,6 +166,8 @@ def build_manifest(rows: list[dict], *, source_sha: str | None, source_modified:
         },
         "counts": {
             "answers": len(rows),
+            "full_answers": len(rows) - len(partial_rows),
+            "paid_column_free_previews": len(partial_rows),
             "unique_questions": len({r.get("question_id") for r in rows}),
             "chars": sum(len(r.get("content") or "") for r in rows),
             "votes": sum(int(r.get("vote") or 0) for r in rows),

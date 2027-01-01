@@ -60,6 +60,12 @@ def dump(value: object, indent: int = 0) -> list[str]:
 
 def main() -> None:
     persona = (ROOT / "persona.md").read_text(encoding="utf-8").strip() + "\n"
+    full_answers = MANIFEST_COUNTS.get("full_answers", MANIFEST_COUNTS["answers"])
+    paid_previews = MANIFEST_COUNTS.get("paid_column_free_previews", 0)
+    description = f"从墨苍离 {full_answers:,} 篇公开回答提炼的认知操作系统"
+    if paid_previews:
+        description += f"（另含 {paid_previews} 篇付费专栏免费试读节选）"
+    description += "，附两件本地语料检索工具；不是他本人。"
     branch = [
         {
             "insert": [
@@ -69,7 +75,7 @@ def main() -> None:
                     "config": {
                         "id": "mocangli-brain",
                         "name": "墨苍离 · 认知模型",
-                        "description": f"从墨苍离 {MANIFEST_COUNTS['answers']:,} 篇公开回答提炼的认知操作系统，附两件本地语料检索工具；不是他本人。",
+                        "description": description,
                         "order": 20,
                         "plugins": [
                             {

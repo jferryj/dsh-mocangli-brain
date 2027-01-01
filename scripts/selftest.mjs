@@ -41,6 +41,10 @@ assert.equal(new Set(rows.map((row) => row.question_id)).size, manifest.counts.u
 assert(rows.every((row) => row.author_token === 'canglimo'))
 assert.equal(rows.reduce((sum, row) => sum + [...row.content].length, 0), manifest.counts.chars)
 assert.equal(rows.reduce((sum, row) => sum + Number(row.vote || 0), 0), manifest.counts.votes)
+const previewRows = rows.filter((row) => row.content_scope === 'paid_column_free_preview')
+assert.equal(previewRows.length, manifest.counts.paid_column_free_previews, 'manifest should count paid-column free previews')
+assert.equal(rows.length - previewRows.length, manifest.counts.full_answers, 'full_answers should exclude paid-column previews')
+assert(previewRows.every((row) => row.answer_type === 'paid_column_content' && row.is_partial === true && row.chars === [...row.content].length), 'paid-column previews should be explicitly marked and self-consistent')
 
 const corpusUrls = new Set(rows.map((row) => row.url))
 assert.equal(cited.length > 0, true)
@@ -54,7 +58,12 @@ assert.equal(typeof search.output.render({}, found)[0].text, 'string')
 const answer = await read.execute({ id: '2090202882184421544', maxChars: 600 }, {})
 assert.equal(answer.content.length, 600)
 assert.equal(answer.truncated, true)
+assert.equal(answer.partial, false)
 assert.equal(answer.url, 'https://www.zhihu.com/question/1938863202361415169/answer/2090202882184421544')
+if (previewRows.length > 0) {
+  const preview = await read.execute({ id: previewRows[0].id, maxChars: 600 }, {})
+  assert.equal(preview.partial, true, 'paid-column free previews should be marked partial when read')
+}
 await assert.rejects(() => read.execute({ id: 'does-not-exist' }, {}), /没有找到/)
 
-console.log(`selftest ok: ${rows.length} answers, ${manifest.counts.chars} chars, ${cited.length} cited URLs verified, ${tools.size} tools`)
+console.log(`selftest ok: ${rows.length} answers (${manifest.counts.full_answers} full + ${manifest.counts.paid_column_free_previews} paid-column free previews), ${manifest.counts.chars} chars, ${cited.length} cited URLs verified, ${tools.size} tools`)

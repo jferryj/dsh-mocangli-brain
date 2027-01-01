@@ -95,6 +95,7 @@ class CorpusIndex {
         date: isoDate(row.created_time),
         votes: Number(row.vote) || 0,
         snippet: snippet(row, query, segments),
+        partial: isPaidPreviewRow(row),
       }
     })
     return { total: ranked.length, results }
@@ -144,6 +145,10 @@ function plainText(markdown) {
     .trim()
 }
 
+function isPaidPreviewRow(row) {
+  return row?.content_scope === 'paid_column_free_preview' || row?.is_partial === true
+}
+
 function snippet(row, query, segments) {
   const content = plainText(row.content)
   const title = plainText(row.question)
@@ -169,9 +174,9 @@ function snippet(row, query, segments) {
   return `${start > 0 ? '…' : ''}${content.slice(start, end)}${end < content.length ? '…' : ''}`
 }
 
-const SEARCH_DESCRIPTION = '在墨苍离的本地知乎公开回答语料中做全文检索，返回相关回答的 id、标题、日期、赞同数、链接和命中片段。用户问他的观点、想找原始论证、核对某句话是否出自他时先用它。检索是字面匹配，中文请用具体主题词，可多换关键词。它不是实时知乎搜索，也不等于他的全部作品；当前语料规模以 manifest 为准。'
+const SEARCH_DESCRIPTION = '在墨苍离的本地知乎公开回答语料中做全文检索，返回相关回答的 id、标题、日期、赞同数、链接和命中片段。标记 partial 的条目是付费专栏公开免费试读（节选），不是全文；引用时要说明。用户问他的观点、想找原始论证、核对某句话是否出自他时先用它。检索是字面匹配，中文请用具体主题词，可多换关键词。它不是实时知乎搜索，也不等于他的全部作品；当前语料规模以 manifest 为准。'
 
-const READ_DESCRIPTION = '按 id 读取一篇墨苍离的知乎回答，最多返回 maxChars 个字符的正文片段。先用 mocangli_search 获取 id；核对原意、上下文和限定条件时使用。引用时保持简短并给出处，不要整篇转载。'
+const READ_DESCRIPTION = '按 id 读取一篇墨苍离的知乎回答，最多返回 maxChars 个字符的正文片段。先用 mocangli_search 获取 id；核对原意、上下文和限定条件时使用。若返回 partial=true，说明只是付费专栏公开免费试读节选，不能当全文，引用时要注明。引用时保持简短并给出处，不要整篇转载。'
 
 const SEARCH_PARAMETERS = {
   type: 'object',
@@ -202,7 +207,7 @@ const SEARCH_OUTPUT_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'question', 'url', 'date', 'votes', 'snippet'],
+        required: ['id', 'question', 'url', 'date', 'votes', 'snippet', 'partial'],
         properties: {
           id: { type: 'string' },
           question: { type: 'string' },
@@ -210,6 +215,7 @@ const SEARCH_OUTPUT_SCHEMA = {
           date: { type: 'string' },
           votes: { type: 'integer' },
           snippet: { type: 'string' },
+          partial: { type: 'boolean' },
         },
       },
     },
@@ -237,7 +243,7 @@ const READ_PARAMETERS = {
 const READ_OUTPUT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['id', 'question', 'url', 'date', 'votes', 'chars', 'content', 'truncated'],
+  required: ['id', 'question', 'url', 'date', 'votes', 'chars', 'content', 'truncated', 'partial'],
   properties: {
     id: { type: 'string' },
     question: { type: 'string' },
@@ -247,6 +253,7 @@ const READ_OUTPUT_SCHEMA = {
     chars: { type: 'integer' },
     content: { type: 'string' },
     truncated: { type: 'boolean' },
+    partial: { type: 'boolean' },
   },
 }
 
@@ -263,7 +270,7 @@ function renderSearch(_args, value) {
     : `共 ${value.total} 篇候选，展示最相关的 ${value.results.length} 篇（本地字面检索，非实时知乎）。`
   const blocks = value.results.map((item, index) => [
     `[${index + 1}] ${item.question}`,
-    `id: ${item.id} · ${item.date} · ${item.votes} 赞`,
+    `id: ${item.id} · ${item.date} · ${item.votes} 赞${item.partial ? ' · 付费专栏免费试读节选' : ''}`,
     item.url,
     item.snippet,
   ].join('\n'))
@@ -272,9 +279,10 @@ function renderSearch(_args, value) {
 
 function renderRead(_args, value) {
   const footer = value.truncated ? `\n\n[已截断：原文 ${value.chars} 字，本次返回 ${value.content.length} 字]` : ''
+  const partialNote = value.partial ? '\n\n[付费专栏免费试读：仅包含公开节选，不是全文]' : ''
   return [{
     type: 'text',
-    text: `【${value.question}】\n${value.date} · ${value.votes} 赞\n${value.url}\n\n${value.content}${footer}`,
+    text: `【${value.question}】\n${value.date} · ${value.votes} 赞\n${value.url}\n\n${value.content}${footer}${partialNote}`,
   }]
 }
 
@@ -358,6 +366,7 @@ export function apply(ctx) {
         chars: raw.length,
         content,
         truncated,
+        partial: isPaidPreviewRow(row),
       }
     },
   })
