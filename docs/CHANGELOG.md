@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2027-01-01 — v1.5.0 付费专栏免费全文纳入（1,187 条）
+
+- 修正 v1.4.0 口径：当时把 6 条 `paid_column_content` 都按试读收录；按专栏 items 的 `is_free` 复核，其中 3 条（`2118785407756325045`、`2119836032212510221`、`2121651237527541590`）是免费全文，另外 3 条（`2121357709907968933`、`2121670871911813436`、`2121998175678616368`）仍为试读。
+- 新增 `scripts/sync_free_columns.py`：用 `/members/canglimo/column-contributions` 找出 5 个付费专栏，读取每个专栏 items 的 `is_free`；只收录 `is_free=1` 的免费全文（回答与文章）。扫描 541 条去重 items，46 条免费（38 篇回答 + 8 篇文章）；补全 11 篇已有回答，新增 27 篇回答和 8 篇文章。80 条非免费付费回答（77 条原有 + 3 条 v1.4.0 新增）标记为 `partial=true` 试读节选。v1.4.0 新增的 2026-12-31 全文保留。
+- 语料：1,152 → 1,187 条 = 1,099 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选；字符 1,339,245 → 1,507,500；赞同 1,253,328 → 1,263,559；最新日期仍为 2026-12-31；作者主页 8,465。
+- 数据模型：回答与文章统一在 `data/answers.jsonl`，新增 `content_type=answer|article`、`content_scope`、`is_free`、`is_partial`、`column_id`、`column_title` 等；manifest counts 改为 `documents`、`answers`、`articles`、`full_answers`、`full_articles`、`full_documents`、`paid_column_free_full_answers`、`paid_column_free_full_articles`、`paid_column_free_previews` 等，不再把文章叫 answer。
+- 工具：`mocangli_search` / `mocangli_read` 返回 `kind`（answer/article）与 `partial`；`scripts/selftest.mjs` 校验免费全文/试读/文章与计数；`scripts/sync_corpus.py` 保护已补全的付费专栏行，避免公开快照覆盖；`scripts/build_bundle.py` 描述区分全文回答、免费文章与试读。
+- persona 阅读规则加入 `kind: article`、`partial: true` 的引用边界；八条公理、八步流程与行动清单未改。新增同步脚本并纳入包；版本升至 1.5.0。
+
 ## 2027-01-01 — v1.4.0 付费专栏免费试读纳入（1,152 条）
 
 - 付费专栏回答不再整篇跳过：保留接口公开返回的 `content` 免费试读节选，标记 `answer_type=paid_column_content`、`content_scope=paid_column_free_preview`、`is_partial=true`。不使用 `paid_info.content`（可能包含非公开/付费正文），也不把试读计为全文。

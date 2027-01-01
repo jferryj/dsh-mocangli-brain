@@ -29,7 +29,7 @@ from pathlib import Path
 
 # Scripts live beside sync_corpus.py; direct execution puts this directory on sys.path.
 from sync_corpus import (
-    DATA_PATH, MANIFEST_PATH, LOG_PATH, TZ, append_log, build_manifest, load_corpus, now_iso, write_corpus,
+    DATA_PATH, MANIFEST_PATH, LOG_PATH, TZ, append_log, build_manifest, is_article_row, load_corpus, now_iso, write_corpus,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -211,7 +211,9 @@ def main() -> None:
     if not new_rows:
         append_log({"checked_at": now_iso(), "source": "zhihu-live", "status": "unchanged", "since": since,
                     "fetched": len(fetched), "new_ids": [], "new_full_ids": [], "new_paid_preview_ids": [],
-                    "answers": len(existing_rows)})
+                    "documents": len(existing_rows),
+                    "answers": sum(1 for row in existing_rows if not is_article_row(row)),
+                    "articles": sum(1 for row in existing_rows if is_article_row(row))})
         print("没有可并入的新回答；本地语料不变。")
         return
 
@@ -248,12 +250,16 @@ def main() -> None:
         "newest_created": iso_date(newest),
         "author_total_answers_at_check": live_total,
     }
+    if manifest.get("paid_columns_sync"):
+        updated["paid_columns_sync"] = manifest["paid_columns_sync"]
     MANIFEST_PATH.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     append_log({"checked_at": checked_at, "source": "zhihu-live", "status": "changed", "since": since,
                 "fetched": len(fetched), "new_ids": sorted(row["id"] for row in new_rows),
                 "new_full_ids": sorted(row["id"] for row in full_new_rows),
                 "new_paid_preview_ids": sorted(row["id"] for row in preview_new_rows),
-                "answers": len(merged)})
+                "documents": len(merged),
+                "answers": sum(1 for row in merged if not is_article_row(row)),
+                "articles": sum(1 for row in merged if is_article_row(row))})
     print(f"已写入：{len(merged)} 条（本次 +{len(new_rows)}），manifest 已更新。")
     print("next: 按 docs/UPDATE_PROTOCOL.md 评审新内容；需要时更新 persona/docs/统计，再 build + selftest。")
 

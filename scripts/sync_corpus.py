@@ -149,10 +149,20 @@ def write_corpus(rows: list[dict]) -> str:
     return hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
 
 
+def is_article_row(row: dict) -> bool:
+    return row.get("content_type") == "article"
+
+
+def is_partial_row(row: dict) -> bool:
+    return row.get("content_scope") == "paid_column_free_preview" or row.get("is_partial") is True
+
+
 def build_manifest(rows: list[dict], *, source_sha: str | None, source_modified: str | None,
                    author_total: int | None, checked_at: str, answers_sha: str | None = None) -> dict:
     timestamps = [int(r["created_time"]) for r in rows if r.get("created_time")]
-    partial_rows = [r for r in rows if r.get("content_scope") == "paid_column_free_preview"]
+    answer_rows = [r for r in rows if not is_article_row(r)]
+    article_rows = [r for r in rows if is_article_row(r)]
+    partial_rows = [r for r in rows if is_partial_row(r)]
     return {
         "version": 1,
         "author": {"name": AUTHOR_NAME, "url_token": AUTHOR, "url": "https://www.zhihu.com/people/canglimo"},
@@ -165,10 +175,16 @@ def build_manifest(rows: list[dict], *, source_sha: str | None, source_modified:
             "license": "ODC-BY 1.0 (database); answer text copyright remains with its author",
         },
         "counts": {
-            "answers": len(rows),
-            "full_answers": len(rows) - len(partial_rows),
+            "documents": len(rows),
+            "answers": len(answer_rows),
+            "articles": len(article_rows),
+            "full_answers": len([r for r in answer_rows if not is_partial_row(r)]),
+            "full_articles": len([r for r in article_rows if not is_partial_row(r)]),
+            "full_documents": len(rows) - len(partial_rows),
             "paid_column_free_previews": len(partial_rows),
-            "unique_questions": len({r.get("question_id") for r in rows}),
+            "paid_column_free_full_answers": len([r for r in answer_rows if r.get("content_scope") == "paid_column_free_full"]),
+            "paid_column_free_full_articles": len([r for r in article_rows if r.get("content_scope") == "paid_column_free_full"]),
+            "unique_questions": len({r.get("question_id") for r in answer_rows}),
             "chars": sum(len(r.get("content") or "") for r in rows),
             "votes": sum(int(r.get("vote") or 0) for r in rows),
             "first_created": datetime.fromtimestamp(min(timestamps), TZ).strftime("%Y-%m-%d") if timestamps else None,
@@ -205,20 +221,27 @@ def main() -> None:
         and existing_rows
         and previous_manifest.get("source", {}).get("dataset_sha") == meta.get("sha")
         and previous_manifest.get("source", {}).get("dataset_last_modified") == meta.get("lastModified")
-        and len(existing_rows) == previous_manifest.get("counts", {}).get("answers")
+        and len(existing_rows) == previous_manifest.get("counts", {}).get("documents", previous_manifest.get("counts", {}).get("answers"))
     ):
         msg = "source metadata unchanged since last sync; no new answers to fetch"
         print(msg)
         if not args.check:
             previous_manifest["last_checked_at"] = now_iso()
             MANIFEST_PATH.write_text(json.dumps(previous_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            append_log({"checked_at": now_iso(), "dataset_sha": meta.get("sha"), "status": "unchanged", "new_ids": [], "changed_ids": [], "answers": len(existing_rows)})
+            append_log({"checked_at": now_iso(), "dataset_sha": meta.get("sha"), "status": "unchanged", "new_ids": [], "changed_ids": [],
+                        "documents": len(existing_rows),
+                        "answers": sum(1 for row in existing_rows if not is_article_row(row)),
+                        "articles": sum(1 for row in existing_rows if is_article_row(row))})
         return
 
     fetched, reported_total = fetch_rows(session)
     current = {str(row["id"]): clean_row(row) for row in fetched}
+    protected = {
+        key: row for key, row in existing.items()
+        if is_article_row(row) or row.get("content_scope") in ("paid_column_free_full", "paid_column_free_preview") or row.get("is_partial") is True
+    }
     new_ids = sorted(set(current) - set(existing))
-    changed_ids = sorted(key for key in set(current) & set(existing) if current[key] != existing[key])
+    changed_ids = sorted(key for key in set(current) & set(existing) if key not in protected and current[key] != existing[key])
     retained_only = sorted(set(existing) - set(current))
     print(f"new: {len(new_ids)} · changed: {len(changed_ids)} · absent-from-latest: {len(retained_only)}")
 
@@ -236,7 +259,9 @@ def main() -> None:
         return
 
     merged = dict(existing)
-    merged.update(current)  # newest metadata/content wins for ids present now
+    for key, row in current.items():
+        if key not in protected:  # keep enriched free-column rows: newest metadata wins otherwise
+            merged[key] = row
     rows = list(merged.values())
     if new_ids or changed_ids:
         corpus_sha = write_corpus(rows)
@@ -253,6 +278,8 @@ def main() -> None:
                               author_total=author_total, checked_at=checked_at, answers_sha=corpus_sha)
     if "live_sync" in previous_manifest:
         manifest["live_sync"] = previous_manifest["live_sync"]
+    if "paid_columns_sync" in previous_manifest:
+        manifest["paid_columns_sync"] = previous_manifest["paid_columns_sync"]
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     RAW_PATH.parent.mkdir(parents=True, exist_ok=True)
     RAW_PATH.write_text(json.dumps({
@@ -267,7 +294,9 @@ def main() -> None:
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     append_log({"checked_at": checked_at, "dataset_sha": meta.get("sha"), "status": status,
                 "new_ids": new_ids, "changed_ids": changed_ids, "retained_only": retained_only,
-                "answers": len(rows)})
+                "documents": len(rows),
+                "answers": sum(1 for row in rows if not is_article_row(row)),
+                "articles": sum(1 for row in rows if is_article_row(row))})
     print(f"{status}: wrote {len(rows)} answers and manifest ({checked_at})")
     print("next: if new/changed > 0, review the new material and revise persona/docs; else nothing else to do")
 

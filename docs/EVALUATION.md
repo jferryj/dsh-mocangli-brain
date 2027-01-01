@@ -1,6 +1,15 @@
 # 验收记录
 
-初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27；第二批实时增量验收：2026-12-28；第三批实时增量验收：2026-12-31；付费专栏免费试读纳入验收：2027-01-01（Asia/Shanghai）
+初始验收：2026-12-17；实时增量验收：2026-12-21；DSH 0.4 兼容验收：2026-12-27；第二批实时增量验收：2026-12-28；第三批实时增量验收：2026-12-31；付费专栏免费试读纳入验收：2027-01-01；付费专栏免费全文验收：2027-01-01（Asia/Shanghai）
+
+## 付费专栏免费全文验收（2027-01-01）
+
+- 通过 `column-contributions`（该接口需要 `skip_app_headers=True`，否则 500）确认作者只有 **5 个付费专栏**；扫描 5 个专栏原始分页共 543 条、去重后 **541 条 items**，按 items 的 `is_free` 得到 **46 条免费内容**：38 篇回答 + 8 篇文章。
+- `python3 scripts/sync_free_columns.py --check` 输出：`paid columns: 5; items: 541; is_free items: 46 (38 answers + 8 articles)`；`free added: 27 answers + 8 articles; free updated: 11 answers + 0 articles; preview rows marked: 80`。
+- 免费全文取 `is_free=1` 条目的 `paid_info.content`（转换为 Markdown）；非免费条目的 `paid_info.content` 不写入。80 条非免费付费回答（77 条原有 + v1.4.0 新增的 3 条）保留公开 `content` 并标记 `content_scope=paid_column_free_preview`、`is_partial=true`、`is_free=false`；另有 3 条 v1.4.0 的“试读”复核为免费全文并补全。
+- 语料：1,152 → **1,187 条** = 1,099 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答试读节选；字符 1,339,245 → 1,507,500；赞同 1,253,328 → 1,263,559；时间范围 2016-08-21 至 2026-12-31；作者主页 8,465。同步后还统一修正了 42 条旧试读条目的 `chars` 字段与正文长度不一致（manifest 总字符数不变）。
+- 评审：八条公理、八步流程与 persona 行动清单未改；`persona.md` 阅读规则补充 `kind: article` 与 `partial: true` 的引用边界。`index.js` 的 search/read 增加 `kind`；manifest counts 改为 `documents` / `answers` / `articles` / `full_*` 等；`scripts/sync_corpus.py` 保护补全行不被公开快照覆盖。
+- `python3 scripts/build_bundle.py` 成功（`cordis.patch.yml` 8,073 字符）；`node scripts/selftest.mjs --require-data` 通过：`selftest ok: 1187 documents (1179 answers + 8 articles; 1107 full + 80 partial previews), 1507500 chars, 27 cited URLs verified, 2 tools`。
 
 ## 付费专栏免费试读纳入验收（2027-01-01）
 

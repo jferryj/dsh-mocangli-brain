@@ -62,9 +62,15 @@ def main() -> None:
     persona = (ROOT / "persona.md").read_text(encoding="utf-8").strip() + "\n"
     full_answers = MANIFEST_COUNTS.get("full_answers", MANIFEST_COUNTS["answers"])
     paid_previews = MANIFEST_COUNTS.get("paid_column_free_previews", 0)
-    description = f"从墨苍离 {full_answers:,} 篇公开回答提炼的认知操作系统"
+    free_articles = MANIFEST_COUNTS.get("paid_column_free_full_articles", 0)
+    description = f"从墨苍离 {full_answers:,} 篇公开回答全文提炼的认知操作系统"
+    extras = []
+    if free_articles:
+        extras.append(f"{free_articles} 篇付费专栏免费文章")
     if paid_previews:
-        description += f"（另含 {paid_previews} 篇付费专栏免费试读节选）"
+        extras.append(f"{paid_previews} 条付费回答试读节选")
+    if extras:
+        description += "（语料另含" + "、".join(extras) + "）"
     description += "，附两件本地语料检索工具；不是他本人。"
     branch = [
         {

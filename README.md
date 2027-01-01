@@ -4,7 +4,7 @@
 
 它不是“墨苍离语录复读机”，也不是他本人。它继承的是：先拆题、再找机制、看条件和代价、反自审、最后落行动。
 
-> **非官方项目**：不代表墨苍离，也没有得到他的认可或背书。本项目不随仓库/npm 包分发回答正文；安装后由使用者按需从公开数据集获取。详见 [DATA_NOTICE.md](DATA_NOTICE.md)。
+> **非官方项目**：不代表墨苍离，也没有得到他的认可或背书。本项目不随仓库/npm 包分发回答或文章正文；安装后由使用者按需从公开数据集获取。详见 [DATA_NOTICE.md](DATA_NOTICE.md)。
 >
 > **快照 ≠ 实时知乎**：`scripts/sync_corpus.py` 同步的是 Hugging Face 上的公开数据集快照，有数周采集滞后。要跟踪作者每天的新回答，请使用登录态的 `scripts/sync_live.py`（见下文）。当前本地语料已补到 2026-12-31。
 
@@ -13,8 +13,8 @@
 - 新建会话时出现 preset：**墨苍离 · 认知模型**（id: `mocangli-brain`）。
 - 一个约 3,600 字的系统提示：八个核心公理、八步思考检查表、面对事实/情绪/风险/评价等不同问题时的策略、表达风格与边界。
 - 两个只读工具：
-  - `mocangli_search`：在本地回答中按主题检索，返回 id、标题、日期、赞数、链接、片段；
-  - `mocangli_read`：按 id 读取正文片段以核对原意。
+  - `mocangli_search`：在本地语料（公开回答与付费专栏免费文章）中检索，返回 id、类型、标题、日期、赞数、链接和片段；`partial: true` 表示付费文章的试读节选。
+  - `mocangli_read`：按 id 读取正文片段，区分 `kind=answer/article` 与 `partial`。
 - 能在需要时通过 DSH 自带的 bash、文件、网页、todo 等工具继续工作和查证。
 - 人类可读的设计文档：[docs/COGNITIVE_MODEL.md](docs/COGNITIVE_MODEL.md)。
 
@@ -38,7 +38,7 @@ https://github.com/jferryj/dsh-mocangli-brain#<40-char-commit>
 
 DSH 也提供 `plugin_manager install_bundle`，其 `target` 可以传同一个安装地址。
 
-> **更新 / 重装提示**：安装器会替换 profile 下的插件目录，`data/answers.jsonl`、`data/zhihu-cli/` 等本地生成文件不会保留。先备份，或重装后重新运行 `scripts/sync_corpus.py` / `scripts/sync_live.py`，再运行 `node scripts/selftest.mjs --require-data` 复核。
+> **更新 / 重装提示**：安装器会替换 profile 下的插件目录，`data/answers.jsonl`、`data/zhihu-cli/` 等本地生成文件不会保留。先备份，或重装后重新运行 `scripts/sync_corpus.py` / `scripts/sync_live.py` / `scripts/sync_free_columns.py`，再运行 `node scripts/selftest.mjs --require-data` 复核。
 
 ### 方式 B：发布到 npm 后安装
 
@@ -52,7 +52,7 @@ dsh-mocangli-brain
 
 ### 安装后：一次性初始化语料
 
-**GitHub 和 npm 包都不包含回答正文。** 安装 preset 后，在已安装包的目录运行：
+**GitHub 和 npm 包都不包含回答或文章正文。** 安装 preset 后，在已安装包的目录运行：
 
 ```sh
 cd "$DSH_PROFILE_DIR/node_modules/dsh-mocangli-brain"
@@ -84,6 +84,17 @@ data/live-venv/bin/python scripts/sync_live.py
 
 `--check` 只报告候选新回答，不写文件。去掉 `--check` 后会把**新增回答**并入本地语料并更新 `data/manifest.json`；不会自动改 `persona.md` 或 `docs/COGNITIVE_MODEL.md`，是否升格为模型修订仍按 [docs/UPDATE_PROTOCOL.md](docs/UPDATE_PROTOCOL.md) 评审。
 
+### 同步付费专栏里的免费全文（可选）
+
+`sync_free_columns.py` 读取作者的 5 个付费专栏（`column-contributions` 接口列出专栏，再读每个专栏的 items），按接口的 `is_free` 字段只收录**明确标记免费**的全文：回答和文章都收；`paid_info.content` 仅在 `is_free=1` 时作为免费全文使用。非免费的付费回答如果已在语料里，会标记为 `partial=true` 的试读节选；不在语料里的不新增。
+
+```sh
+data/live-venv/bin/python scripts/sync_free_columns.py --check
+data/live-venv/bin/python scripts/sync_free_columns.py
+```
+
+它使用与 `sync_live.py` 相同的知乎登录态；`--check` 不写文件。`sync_live.py` 负责新回答，`sync_free_columns.py` 负责付费专栏里的免费全文和试读标记。
+
 ### 开始用
 
 新建 Session，在 agent preset 选择器里选 **墨苍离 · 认知模型**（已有会话不会自动切换）。然后可以问：
@@ -99,9 +110,9 @@ data/live-venv/bin/python scripts/sync_live.py
 
 - 作者：[墨苍离](https://www.zhihu.com/people/canglimo)，知乎 uid / url_token：`canglimo`。
 - 来源：公开数据集 [KrisTHL181/zhihu-qa](https://huggingface.co/datasets/KrisTHL181/zhihu-qa)（9,229,394 条知乎回答，采集窗口约 2026-10-15 至 2026-10-22）。
-- 公共数据集按 `author_token = 'canglimo'` 过滤得到 **842 篇**（截至 2026-10-17）；2026-12-21、2026-12-28、2026-12-31 与 2027-01-01 用登录态从知乎作者接口分四批补入 **273 篇、25 篇、5 篇、1 篇**全文，当前共 **1,146 篇全文**。另纳入 6 篇付费专栏公开免费试读节选（`content_scope=paid_column_free_preview`，不是全文）；语料共 **1,152 条**。付费试读只保存接口公开返回的 `content`，不把 `paid_info.content` 当作公开正文。
-- 时间：2016-08-21 至 2026-12-31；总字符数 1,339,245（含 6 篇试读节选）；合计 1,253,328 赞同；1,152 条对应 1,152 个不同问题。
-- 这不是他的全部回答：数据集记录的快照中作者公开回答总数为 8,168，2027-01-01 实时主页显示 **8,465**。数据集有“作者路径最多 200 条、问题路径 ≥50 赞、正文 ≥200 字”等筛选，因此基础样本是**高赞偏置**的，仍不是全量档案。不能由此推断“没检索到 = 没说过”。
+- 公共数据集按 `author_token = 'canglimo'` 过滤得到 **842 篇**（截至 2026-10-17）；2026-12-21、2026-12-28、2026-12-31 与 2027-01-01 用登录态从知乎作者接口分四批补入 **304 篇全文**；2027-01-01 又从作者的 **5 个付费专栏**按 `is_free=1` 纳入 **46 条免费内容**（38 篇回答 + 8 篇文章；其中 27 篇回答和 8 篇文章为新增，11 篇已有回答补全为全文）。当前语料共 **1,187 条**：**1,099 篇公开回答全文 + 8 篇付费专栏免费文章 + 80 条付费回答公开试读节选**（`partial=true`，不是全文）。
+- 时间：2016-08-21 至 2026-12-31；总字符数 1,507,500（含 80 条试读节选，不含付费正文）；合计 1,263,559 赞同；1,179 条回答对应 1,179 个不同问题，另有 8 篇文章。
+- 这不是他的全部回答：数据集记录的快照中作者公开回答总数为 8,168，2027-01-01 实时主页显示 **8,465**。现有的 1,187 条仍不是全部；数据集有“作者路径最多 200 条、问题路径 ≥50 赞、正文 ≥200 字”等筛选，因此基础样本是**高赞偏置**的，仍不是全量档案。不能由此推断“没检索到 = 没说过”。
 - 机器可读信息在 `data/manifest.json`；原始响应在 `data/raw/`（不提交）。
 - 数据集对数据库层面采用 ODC-BY 1.0；**回答正文的著作权仍归原作者**。本项目只在本地按需获取，不把正文置于 MIT 或再分发。见 [DATA_NOTICE.md](DATA_NOTICE.md)。
 
@@ -113,7 +124,7 @@ data/live-venv/bin/python scripts/sync_live.py
 | `cordis.patch.yml` | 由 `scripts/build_bundle.py` 从 persona 生成，注册 preset 与插件 |
 | `index.js` | preset 内注册 `mocangli_search` / `mocangli_read`；零第三方依赖的 bigram BM25；懒加载语料 |
 | `data/manifest.json` | 语料数量、日期范围、来源快照、哈希与最近检查时间（已提交） |
-| `data/answers.jsonl` | 1,152 条（1,146 篇全文 + 6 篇付费试读节选；本地生成，不提交） |
+| `data/answers.jsonl` | 1,187 条（1,099 篇回答全文 + 8 篇文章 + 80 条试读节选；本地生成，不提交） |
 | `docs/COGNITIVE_MODEL.md` | 认知模型、证据、内部张力与边界 |
 | `docs/EVALUATION.md` | 验收记录、限制与复测方法 |
 | `docs/UPDATE_PROTOCOL.md` | 发现新回答后的增量评审与迭代流程 |

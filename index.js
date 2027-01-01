@@ -95,6 +95,7 @@ class CorpusIndex {
         date: isoDate(row.created_time),
         votes: Number(row.vote) || 0,
         snippet: snippet(row, query, segments),
+        kind: contentType(row),
         partial: isPaidPreviewRow(row),
       }
     })
@@ -149,6 +150,10 @@ function isPaidPreviewRow(row) {
   return row?.content_scope === 'paid_column_free_preview' || row?.is_partial === true
 }
 
+function contentType(row) {
+  return row?.content_type === 'article' ? 'article' : 'answer'
+}
+
 function snippet(row, query, segments) {
   const content = plainText(row.content)
   const title = plainText(row.question)
@@ -174,9 +179,9 @@ function snippet(row, query, segments) {
   return `${start > 0 ? '…' : ''}${content.slice(start, end)}${end < content.length ? '…' : ''}`
 }
 
-const SEARCH_DESCRIPTION = '在墨苍离的本地知乎公开回答语料中做全文检索，返回相关回答的 id、标题、日期、赞同数、链接和命中片段。标记 partial 的条目是付费专栏公开免费试读（节选），不是全文；引用时要说明。用户问他的观点、想找原始论证、核对某句话是否出自他时先用它。检索是字面匹配，中文请用具体主题词，可多换关键词。它不是实时知乎搜索，也不等于他的全部作品；当前语料规模以 manifest 为准。'
+const SEARCH_DESCRIPTION = '在墨苍离的本地知乎语料（公开回答与付费专栏免费文章）中做全文检索，返回相关条目（kind=answer/article）的 id、标题、日期、赞同数、链接和命中片段。标记 partial 的条目是付费文章公开试读节选，不是全文；引用时要说明。用户问他的观点、想找原始论证、核对某句话是否出自他时先用它。检索是字面匹配，中文请用具体主题词，可多换关键词。它不是实时知乎搜索，也不等于他的全部作品；当前语料规模以 manifest 为准。'
 
-const READ_DESCRIPTION = '按 id 读取一篇墨苍离的知乎回答，最多返回 maxChars 个字符的正文片段。先用 mocangli_search 获取 id；核对原意、上下文和限定条件时使用。若返回 partial=true，说明只是付费专栏公开免费试读节选，不能当全文，引用时要注明。引用时保持简短并给出处，不要整篇转载。'
+const READ_DESCRIPTION = '按 id 读取一篇墨苍离的知乎回答或付费专栏文章，最多返回 maxChars 个字符的正文片段。先用 mocangli_search 获取 id；核对原意、上下文和限定条件时使用。返回 kind 区分回答/文章；若 partial=true，说明只是付费文章公开试读节选，不能当全文，引用时要注明。引用时保持简短并给出处，不要整篇转载。'
 
 const SEARCH_PARAMETERS = {
   type: 'object',
@@ -207,7 +212,7 @@ const SEARCH_OUTPUT_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'question', 'url', 'date', 'votes', 'snippet', 'partial'],
+        required: ['id', 'question', 'url', 'date', 'votes', 'snippet', 'kind', 'partial'],
         properties: {
           id: { type: 'string' },
           question: { type: 'string' },
@@ -215,6 +220,7 @@ const SEARCH_OUTPUT_SCHEMA = {
           date: { type: 'string' },
           votes: { type: 'integer' },
           snippet: { type: 'string' },
+          kind: { type: 'string' },
           partial: { type: 'boolean' },
         },
       },
@@ -227,7 +233,7 @@ const READ_PARAMETERS = {
   properties: {
     id: {
       type: 'string',
-      description: 'mocangli_search 返回的回答 id。',
+      description: 'mocangli_search 返回的条目 id。',
     },
     maxChars: {
       type: 'integer',
@@ -243,7 +249,7 @@ const READ_PARAMETERS = {
 const READ_OUTPUT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['id', 'question', 'url', 'date', 'votes', 'chars', 'content', 'truncated', 'partial'],
+  required: ['id', 'question', 'url', 'date', 'votes', 'chars', 'content', 'truncated', 'kind', 'partial'],
   properties: {
     id: { type: 'string' },
     question: { type: 'string' },
@@ -253,6 +259,7 @@ const READ_OUTPUT_SCHEMA = {
     chars: { type: 'integer' },
     content: { type: 'string' },
     truncated: { type: 'boolean' },
+    kind: { type: 'string' },
     partial: { type: 'boolean' },
   },
 }
@@ -266,11 +273,11 @@ function requireObjectArgs(args, where) {
 
 function renderSearch(_args, value) {
   const header = value.total === 0
-    ? '没有检索到匹配的回答。可以换更短、更口语的关键词再试；不要把“没检索到”说成“他没说过”。'
+    ? '没有检索到匹配的条目。可以换更短、更口语的关键词再试；不要把“没检索到”说成“他没说过”。'
     : `共 ${value.total} 篇候选，展示最相关的 ${value.results.length} 篇（本地字面检索，非实时知乎）。`
   const blocks = value.results.map((item, index) => [
     `[${index + 1}] ${item.question}`,
-    `id: ${item.id} · ${item.date} · ${item.votes} 赞${item.partial ? ' · 付费专栏免费试读节选' : ''}`,
+    `id: ${item.id} · ${item.date} · ${item.votes} 赞${item.kind === 'article' ? ' · 文章' : ''}${item.partial ? ' · 付费专栏免费试读节选' : ''}`,
     item.url,
     item.snippet,
   ].join('\n'))
@@ -282,7 +289,7 @@ function renderRead(_args, value) {
   const partialNote = value.partial ? '\n\n[付费专栏免费试读：仅包含公开节选，不是全文]' : ''
   return [{
     type: 'text',
-    text: `【${value.question}】\n${value.date} · ${value.votes} 赞\n${value.url}\n\n${value.content}${footer}${partialNote}`,
+    text: `【${value.kind === 'article' ? '文章' : '回答'}｜${value.question}】\n${value.date} · ${value.votes} 赞\n${value.url}\n\n${value.content}${footer}${partialNote}`,
   }]
 }
 
@@ -349,7 +356,7 @@ export function apply(ctx) {
       const input = requireObjectArgs(args, 'mocangli_read')
       const id = String(input.id || '').trim()
       const row = corpus().byId.get(id)
-      if (!row) throw new Error(`没有找到 id=${JSON.stringify(id)} 的回答。请先用 mocangli_search 获取正确 id。`)
+      if (!row) throw new Error(`没有找到 id=${JSON.stringify(id)} 的条目。请先用 mocangli_search 获取正确 id。`)
       const maxChars = input.maxChars === undefined ? 3000 : input.maxChars
       if (!Number.isInteger(maxChars) || maxChars < 500 || maxChars > 10000) {
         throw new Error('maxChars 必须是 500 到 10000 之间的整数。')
@@ -366,6 +373,7 @@ export function apply(ctx) {
         chars: raw.length,
         content,
         truncated,
+        kind: contentType(row),
         partial: isPaidPreviewRow(row),
       }
     },
